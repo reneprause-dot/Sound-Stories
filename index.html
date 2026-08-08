@@ -6,7 +6,6 @@
 <title>Klang-Geschichten</title>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
 <style>
   * { box-sizing: border-box; }
@@ -16,8 +15,13 @@
 <body>
 <div id="root"></div>
 
-<script type="text/babel" data-presets="react">
-const { useState, useEffect, useRef, useCallback } = React;
+<script>
+const {
+  useState,
+  useEffect,
+  useRef,
+  useCallback
+} = React;
 
 // ═══════════════════════════════════════════════════════════
 //  ECHTE NATURAUFNAHMEN – USC Cinema Archive (CC0) via archive.org
@@ -26,211 +30,645 @@ const { useState, useEffect, useRef, useCallback } = React;
 // ═══════════════════════════════════════════════════════════
 const B = "https://archive.org/download";
 const SOUND_URLS = {
-  thunder: [`${B}/Red_Library_Nature_Rain/R22-13-Classic%20Thunder%20Strike.mp3`,
-            `${B}/Red_Library_Nature_Rain/R30-28-Classic%20Thunder%20Clap.mp3`],
-  rain:    [`${B}/Red_Library_Nature_Rain/R22-25-General%20Rain.mp3`,
-            `${B}/Red_Library_Nature_Rain/R23-32-Rain%20Downpour.mp3`],
-  wind:    [`${B}/Red_Library_Nature_Rain/R10-04-Heavy%20Rain%20and%20Wind.mp3`,
-            `${B}/Red_Library_Nature_Rain/R23-35-Rain%20with%20Wind.mp3`],
-  birds:   [`${B}/Red_Library_Animals_Birds/R01-24-Birds%20Chirping%20Outside.mp3`,
-            `${B}/Red_Library_Animals_Birds/R04-34-Bird%20Songs.mp3`],
-  fire:    [`${B}/Red_Library_Fire/R09-73-Campfire%20Crackle.mp3`,
-            `${B}/Red_Library_Fire/R09-67-Small%20Crackling%20Fire.mp3`],
-  water:   [`${B}/Red_Library_Nature_Rain/R23-31-Heavy%20Rain%20or%20Water%20Running.mp3`,
-            `${B}/Red_Library_Nature_Rain/R30-25-Strange%20Rain%20into%20Water.mp3`],
-  ocean:   [`${B}/Red_Library_Animals_Birds/R04-48-Seagull%20Beach%20Scene.mp3`,
-            `${B}/Red_Library_Animals_Birds/R04-46-Seagulls%20at%20Beach.mp3`],
-  forest:  [`${B}/Red_Library_Animals_Birds/R01-32-Small%20Bird%20Echoes%20in%20Forest.mp3`,
-            `${B}/Red_Library_Animals_Birds/R28-21-Bird%20Song%20with%20Rising%20Pitch.mp3`],
-  crickets:[`${B}/Red_Library_Animals_Misc/R01-42-Night%20Time%20Crickets.mp3`,
-            `${B}/Red_Library_Animals_Misc/R01-48-Steady%20Cricket%20Chirps.mp3`],
-  bell:    [`${B}/Red_Library_Music/R05-02-Gong%20Hit.mp3`,
-            `${B}/Red_Library_Music/R05-03-Chinese%20Gong%20Crescendo.mp3`],
-  horse:   [`${B}/Red_Library_Animals_Horses_4/R23-56-Horse%20Galloping.mp3`,
-            `${B}/Red_Library_Animals_Horses_4/R14-07-Heavy%20Breathing%20and%20Gallop.mp3`],
-  wolf:    [`${B}/Red_Library_Animals_Misc/R19-12-Fantasy%20Animal%20Roars.mp3`,
-            `${B}/Red_Library_Animals_Misc/R01-06-Big%20Animal%20Growling%20Performed%20by%20Human.mp3`],
-  ghost:   [`${B}/Red_Library_Sci-Fi/R19-15-Fantasy%20Tones%20with%20Reverb.mp3`,
-            `${B}/Red_Library_Sci-Fi/R04-53-Alien%20Landscape.mp3`],
+  thunder: [`${B}/Red_Library_Nature_Rain/R22-13-Classic%20Thunder%20Strike.mp3`, `${B}/Red_Library_Nature_Rain/R30-28-Classic%20Thunder%20Clap.mp3`],
+  rain: [`${B}/Red_Library_Nature_Rain/R22-25-General%20Rain.mp3`, `${B}/Red_Library_Nature_Rain/R23-32-Rain%20Downpour.mp3`],
+  wind: [`${B}/Red_Library_Nature_Rain/R10-04-Heavy%20Rain%20and%20Wind.mp3`, `${B}/Red_Library_Nature_Rain/R23-35-Rain%20with%20Wind.mp3`],
+  birds: [`${B}/Red_Library_Animals_Birds/R01-24-Birds%20Chirping%20Outside.mp3`, `${B}/Red_Library_Animals_Birds/R04-34-Bird%20Songs.mp3`],
+  fire: [`${B}/Red_Library_Fire/R09-73-Campfire%20Crackle.mp3`, `${B}/Red_Library_Fire/R09-67-Small%20Crackling%20Fire.mp3`],
+  water: [`${B}/Red_Library_Nature_Rain/R23-31-Heavy%20Rain%20or%20Water%20Running.mp3`, `${B}/Red_Library_Nature_Rain/R30-25-Strange%20Rain%20into%20Water.mp3`],
+  ocean: [`${B}/Red_Library_Animals_Birds/R04-48-Seagull%20Beach%20Scene.mp3`, `${B}/Red_Library_Animals_Birds/R04-46-Seagulls%20at%20Beach.mp3`],
+  forest: [`${B}/Red_Library_Animals_Birds/R01-32-Small%20Bird%20Echoes%20in%20Forest.mp3`, `${B}/Red_Library_Animals_Birds/R28-21-Bird%20Song%20with%20Rising%20Pitch.mp3`],
+  crickets: [`${B}/Red_Library_Animals_Misc/R01-42-Night%20Time%20Crickets.mp3`, `${B}/Red_Library_Animals_Misc/R01-48-Steady%20Cricket%20Chirps.mp3`],
+  bell: [`${B}/Red_Library_Music/R05-02-Gong%20Hit.mp3`, `${B}/Red_Library_Music/R05-03-Chinese%20Gong%20Crescendo.mp3`],
+  horse: [`${B}/Red_Library_Animals_Horses_4/R23-56-Horse%20Galloping.mp3`, `${B}/Red_Library_Animals_Horses_4/R14-07-Heavy%20Breathing%20and%20Gallop.mp3`],
+  wolf: [`${B}/Red_Library_Animals_Misc/R19-12-Fantasy%20Animal%20Roars.mp3`, `${B}/Red_Library_Animals_Misc/R01-06-Big%20Animal%20Growling%20Performed%20by%20Human.mp3`],
+  ghost: [`${B}/Red_Library_Sci-Fi/R19-15-Fantasy%20Tones%20with%20Reverb.mp3`, `${B}/Red_Library_Sci-Fi/R04-53-Alien%20Landscape.mp3`]
 };
-
 let currentVol = 0.85;
 const audioCache = {};
 
 // Echte Aufnahme abspielen, mit automatischem Fallback auf zweite URL
-const playReal = (key) => new Promise((resolve, reject) => {
+const playReal = key => new Promise((resolve, reject) => {
   const urls = SOUND_URLS[key] || [];
   let i = 0;
   const tryNext = () => {
-    if (i >= urls.length) { reject(new Error("Alle Quellen fehlgeschlagen")); return; }
+    if (i >= urls.length) {
+      reject(new Error("Alle Quellen fehlgeschlagen"));
+      return;
+    }
     const url = urls[i++];
-    try { if (audioCache[key]) audioCache[key].pause(); } catch {}
+    try {
+      if (audioCache[key]) audioCache[key].pause();
+    } catch {}
     const audio = new Audio(url);
     audio.volume = currentVol;
     audioCache[key] = audio;
     audio.addEventListener("canplaythrough", () => {
       audio.play().then(resolve).catch(tryNext);
-    }, { once: true });
-    audio.addEventListener("error", tryNext, { once: true });
+    }, {
+      once: true
+    });
+    audio.addEventListener("error", tryNext, {
+      once: true
+    });
     audio.load();
   };
   tryNext();
 });
 
 // Tone.js Synthese-Fallback (falls Netzwerk/Datei-Fehler)
-const synthFallback = async (key) => {
+const synthFallback = async key => {
   await Tone.start();
   const db = 20 * Math.log10(Math.max(currentVol, 0.001));
-  const rev = new Tone.Freeverb({ roomSize: 0.8, wet: 0.5 }).toDestination();
+  const rev = new Tone.Freeverb({
+    roomSize: 0.8,
+    wet: 0.5
+  }).toDestination();
   const master = new Tone.Volume(db).connect(rev);
-  const cleanup = (...n) => setTimeout(() => n.forEach(x => { try { x.dispose(); } catch {} }), 9000);
-  const noise = (dur, freq, ftype, gain, delay=0) => {
-    const f = new Tone.Filter({frequency:freq,type:ftype}).connect(master);
+  const cleanup = (...n) => setTimeout(() => n.forEach(x => {
+    try {
+      x.dispose();
+    } catch {}
+  }), 9000);
+  const noise = (dur, freq, ftype, gain, delay = 0) => {
+    const f = new Tone.Filter({
+      frequency: freq,
+      type: ftype
+    }).connect(master);
     const g = new Tone.Volume(gain).connect(f);
-    const n = new Tone.NoiseSynth({noise:{type:"pink"},envelope:{attack:delay?0.05:0.4,decay:0,sustain:1,release:2.5}}).connect(g);
-    delay ? setTimeout(()=>n.triggerAttackRelease("2n"),delay*1000) : n.triggerAttackRelease("2n");
-    cleanup(n,g,f);
+    const n = new Tone.NoiseSynth({
+      noise: {
+        type: "pink"
+      },
+      envelope: {
+        attack: delay ? 0.05 : 0.4,
+        decay: 0,
+        sustain: 1,
+        release: 2.5
+      }
+    }).connect(g);
+    delay ? setTimeout(() => n.triggerAttackRelease("2n"), delay * 1000) : n.triggerAttackRelease("2n");
+    cleanup(n, g, f);
   };
   ({
-    thunder:()=>{ const k=new Tone.MembraneSynth({pitchDecay:.65,octaves:9,envelope:{attack:.001,decay:4,sustain:0,release:2}}).connect(master); k.triggerAttackRelease("C0","4n"); noise(5,90,"lowpass",-4,.2); cleanup(k,master,rev); },
-    rain:()=>{ noise(6,7000,"bandpass",-5); noise(6,2500,"bandpass",-9,.1); cleanup(master,rev); },
-    wind:()=>{ const lf=new Tone.LFO({frequency:.2,min:180,max:900}); const f=new Tone.Filter({frequency:700,type:"lowpass"}).connect(master); lf.connect(f.frequency); lf.start(); const n=new Tone.NoiseSynth({noise:{type:"pink"},envelope:{attack:1.5,decay:0,sustain:1,release:3}}).connect(f); n.triggerAttackRelease("2n"); setTimeout(()=>{lf.stop();[n,f,lf,master,rev].forEach(x=>{try{x.dispose();}catch{}});},9000); },
-    birds:()=>{ [0,300,700,1200].forEach(ms=>setTimeout(()=>{ const bf=1300+Math.random()*2200; const o=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:.007,decay:.14,sustain:0,release:.1}}).connect(rev); o.triggerAttackRelease(bf,"32n"); setTimeout(()=>{try{o.dispose();}catch{}},400); },ms)); cleanup(master,rev); },
-    fire:()=>{ noise(6,700,"bandpass",-5); noise(6,3500,"bandpass",-11,.05); cleanup(master,rev); },
-    water:()=>{ const ch=new Tone.Chorus({frequency:4,delayTime:3.5,depth:.75}).connect(master); ch.start(); const f=new Tone.Filter({frequency:2800,type:"bandpass",Q:.7}).connect(ch); const n=new Tone.NoiseSynth({noise:{type:"white"},envelope:{attack:.4,decay:0,sustain:1,release:2}}).connect(f); n.triggerAttackRelease("2n"); setTimeout(()=>{ch.stop();[n,f,ch,master,rev].forEach(x=>{try{x.dispose();}catch{}});},8000); },
-    ocean:()=>{ const lf=new Tone.LFO({frequency:.1,min:-16,max:-2}); const f=new Tone.Filter({frequency:280,type:"lowpass"}).connect(master); const gv=new Tone.Volume(-5).connect(f); lf.connect(gv.volume); lf.start(); const n=new Tone.NoiseSynth({noise:{type:"pink"},envelope:{attack:2.5,decay:0,sustain:1,release:4}}).connect(gv); n.triggerAttackRelease("2n"); setTimeout(()=>{lf.stop();[n,f,gv,lf,master,rev].forEach(x=>{try{x.dispose();}catch{}});},11000); },
-    forest:()=>{ noise(7,350,"lowpass",-18); },
-    crickets:()=>{ for(let i=0;i<4;i++){ const tr=new Tone.Tremolo({frequency:17+Math.random()*7,depth:.92}).connect(master); tr.start(); const o=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:.15,decay:0,sustain:1,release:1.5}}).connect(tr); setTimeout(()=>o.triggerAttackRelease(3500+i*250,"4n"),i*180); setTimeout(()=>{try{tr.stop();o.dispose();tr.dispose();}catch{}},8500); } cleanup(master,rev); },
-    bell:()=>{ const m=new Tone.MetalSynth({frequency:380,envelope:{attack:.001,decay:5,sustain:0,release:.5},harmonicity:5.1,modulationIndex:32,resonance:3800,octaves:1.5}).connect(master); m.triggerAttackRelease("C4","8n"); cleanup(m,master,rev); },
-    horse:()=>{ const o=new Tone.Synth({oscillator:{type:"sawtooth"},envelope:{attack:.015,decay:.9,sustain:.15,release:.6}}).connect(master); o.triggerAttack(290); o.frequency.exponentialRampTo(880,.45); setTimeout(()=>{o.frequency.exponentialRampTo(420,.45);setTimeout(()=>o.triggerRelease(),450);},450); cleanup(o,master,rev); },
-    wolf:()=>{ const vb=new Tone.Vibrato({frequency:5.5,depth:.12}).connect(master); const o=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:.35,decay:0,sustain:1,release:2}}).connect(vb); o.triggerAttack(195); o.frequency.exponentialRampTo(530,2); setTimeout(()=>{o.frequency.exponentialRampTo(350,1.6);setTimeout(()=>o.triggerRelease(),1600);},2000); cleanup(o,vb,master,rev); },
-    ghost:()=>{ const ch=new Tone.Chorus({frequency:1.2,delayTime:4,depth:.85}).connect(master); ch.start(); const vb=new Tone.Vibrato({frequency:3.5,depth:.18}).connect(ch); const o=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:1.2,decay:0,sustain:1,release:3.5}}).connect(vb); o.triggerAttack(175); o.frequency.linearRampTo(215,2.2); o.frequency.linearRampTo(160,3); setTimeout(()=>o.triggerRelease(),4000); setTimeout(()=>{ch.stop();[o,vb,ch,master,rev].forEach(x=>{try{x.dispose();}catch{}});},9000); },
+    thunder: () => {
+      const k = new Tone.MembraneSynth({
+        pitchDecay: .65,
+        octaves: 9,
+        envelope: {
+          attack: .001,
+          decay: 4,
+          sustain: 0,
+          release: 2
+        }
+      }).connect(master);
+      k.triggerAttackRelease("C0", "4n");
+      noise(5, 90, "lowpass", -4, .2);
+      cleanup(k, master, rev);
+    },
+    rain: () => {
+      noise(6, 7000, "bandpass", -5);
+      noise(6, 2500, "bandpass", -9, .1);
+      cleanup(master, rev);
+    },
+    wind: () => {
+      const lf = new Tone.LFO({
+        frequency: .2,
+        min: 180,
+        max: 900
+      });
+      const f = new Tone.Filter({
+        frequency: 700,
+        type: "lowpass"
+      }).connect(master);
+      lf.connect(f.frequency);
+      lf.start();
+      const n = new Tone.NoiseSynth({
+        noise: {
+          type: "pink"
+        },
+        envelope: {
+          attack: 1.5,
+          decay: 0,
+          sustain: 1,
+          release: 3
+        }
+      }).connect(f);
+      n.triggerAttackRelease("2n");
+      setTimeout(() => {
+        lf.stop();
+        [n, f, lf, master, rev].forEach(x => {
+          try {
+            x.dispose();
+          } catch {}
+        });
+      }, 9000);
+    },
+    birds: () => {
+      [0, 300, 700, 1200].forEach(ms => setTimeout(() => {
+        const bf = 1300 + Math.random() * 2200;
+        const o = new Tone.Synth({
+          oscillator: {
+            type: "sine"
+          },
+          envelope: {
+            attack: .007,
+            decay: .14,
+            sustain: 0,
+            release: .1
+          }
+        }).connect(rev);
+        o.triggerAttackRelease(bf, "32n");
+        setTimeout(() => {
+          try {
+            o.dispose();
+          } catch {}
+        }, 400);
+      }, ms));
+      cleanup(master, rev);
+    },
+    fire: () => {
+      noise(6, 700, "bandpass", -5);
+      noise(6, 3500, "bandpass", -11, .05);
+      cleanup(master, rev);
+    },
+    water: () => {
+      const ch = new Tone.Chorus({
+        frequency: 4,
+        delayTime: 3.5,
+        depth: .75
+      }).connect(master);
+      ch.start();
+      const f = new Tone.Filter({
+        frequency: 2800,
+        type: "bandpass",
+        Q: .7
+      }).connect(ch);
+      const n = new Tone.NoiseSynth({
+        noise: {
+          type: "white"
+        },
+        envelope: {
+          attack: .4,
+          decay: 0,
+          sustain: 1,
+          release: 2
+        }
+      }).connect(f);
+      n.triggerAttackRelease("2n");
+      setTimeout(() => {
+        ch.stop();
+        [n, f, ch, master, rev].forEach(x => {
+          try {
+            x.dispose();
+          } catch {}
+        });
+      }, 8000);
+    },
+    ocean: () => {
+      const lf = new Tone.LFO({
+        frequency: .1,
+        min: -16,
+        max: -2
+      });
+      const f = new Tone.Filter({
+        frequency: 280,
+        type: "lowpass"
+      }).connect(master);
+      const gv = new Tone.Volume(-5).connect(f);
+      lf.connect(gv.volume);
+      lf.start();
+      const n = new Tone.NoiseSynth({
+        noise: {
+          type: "pink"
+        },
+        envelope: {
+          attack: 2.5,
+          decay: 0,
+          sustain: 1,
+          release: 4
+        }
+      }).connect(gv);
+      n.triggerAttackRelease("2n");
+      setTimeout(() => {
+        lf.stop();
+        [n, f, gv, lf, master, rev].forEach(x => {
+          try {
+            x.dispose();
+          } catch {}
+        });
+      }, 11000);
+    },
+    forest: () => {
+      noise(7, 350, "lowpass", -18);
+    },
+    crickets: () => {
+      for (let i = 0; i < 4; i++) {
+        const tr = new Tone.Tremolo({
+          frequency: 17 + Math.random() * 7,
+          depth: .92
+        }).connect(master);
+        tr.start();
+        const o = new Tone.Synth({
+          oscillator: {
+            type: "sine"
+          },
+          envelope: {
+            attack: .15,
+            decay: 0,
+            sustain: 1,
+            release: 1.5
+          }
+        }).connect(tr);
+        setTimeout(() => o.triggerAttackRelease(3500 + i * 250, "4n"), i * 180);
+        setTimeout(() => {
+          try {
+            tr.stop();
+            o.dispose();
+            tr.dispose();
+          } catch {}
+        }, 8500);
+      }
+      cleanup(master, rev);
+    },
+    bell: () => {
+      const m = new Tone.MetalSynth({
+        frequency: 380,
+        envelope: {
+          attack: .001,
+          decay: 5,
+          sustain: 0,
+          release: .5
+        },
+        harmonicity: 5.1,
+        modulationIndex: 32,
+        resonance: 3800,
+        octaves: 1.5
+      }).connect(master);
+      m.triggerAttackRelease("C4", "8n");
+      cleanup(m, master, rev);
+    },
+    horse: () => {
+      const o = new Tone.Synth({
+        oscillator: {
+          type: "sawtooth"
+        },
+        envelope: {
+          attack: .015,
+          decay: .9,
+          sustain: .15,
+          release: .6
+        }
+      }).connect(master);
+      o.triggerAttack(290);
+      o.frequency.exponentialRampTo(880, .45);
+      setTimeout(() => {
+        o.frequency.exponentialRampTo(420, .45);
+        setTimeout(() => o.triggerRelease(), 450);
+      }, 450);
+      cleanup(o, master, rev);
+    },
+    wolf: () => {
+      const vb = new Tone.Vibrato({
+        frequency: 5.5,
+        depth: .12
+      }).connect(master);
+      const o = new Tone.Synth({
+        oscillator: {
+          type: "sine"
+        },
+        envelope: {
+          attack: .35,
+          decay: 0,
+          sustain: 1,
+          release: 2
+        }
+      }).connect(vb);
+      o.triggerAttack(195);
+      o.frequency.exponentialRampTo(530, 2);
+      setTimeout(() => {
+        o.frequency.exponentialRampTo(350, 1.6);
+        setTimeout(() => o.triggerRelease(), 1600);
+      }, 2000);
+      cleanup(o, vb, master, rev);
+    },
+    ghost: () => {
+      const ch = new Tone.Chorus({
+        frequency: 1.2,
+        delayTime: 4,
+        depth: .85
+      }).connect(master);
+      ch.start();
+      const vb = new Tone.Vibrato({
+        frequency: 3.5,
+        depth: .18
+      }).connect(ch);
+      const o = new Tone.Synth({
+        oscillator: {
+          type: "sine"
+        },
+        envelope: {
+          attack: 1.2,
+          decay: 0,
+          sustain: 1,
+          release: 3.5
+        }
+      }).connect(vb);
+      o.triggerAttack(175);
+      o.frequency.linearRampTo(215, 2.2);
+      o.frequency.linearRampTo(160, 3);
+      setTimeout(() => o.triggerRelease(), 4000);
+      setTimeout(() => {
+        ch.stop();
+        [o, vb, ch, master, rev].forEach(x => {
+          try {
+            x.dispose();
+          } catch {}
+        });
+      }, 9000);
+    }
   })[key]?.();
 };
-
-const triggerSound = async (key) => {
-  try { await playReal(key); return "real"; }
-  catch { await synthFallback(key); return "synth"; }
+const triggerSound = async key => {
+  try {
+    await playReal(key);
+    return "real";
+  } catch {
+    await synthFallback(key);
+    return "synth";
+  }
 };
 
 // ═══════════════════════════════════════════════════════════
 //  KONSTANTEN
 // ═══════════════════════════════════════════════════════════
 const SM = {
-  thunder:{e:"⛈️",n:"Gewitter"}, rain:{e:"🌧️",n:"Regen"},
-  wind:{e:"💨",n:"Wind"},       birds:{e:"🐦",n:"Vögel"},
-  fire:{e:"🔥",n:"Feuer"},      water:{e:"💧",n:"Wasser"},
-  ocean:{e:"🌊",n:"Meer"},      forest:{e:"🌲",n:"Wald"},
-  crickets:{e:"🦗",n:"Grillen"},bell:{e:"🔔",n:"Glocke"},
-  horse:{e:"🐴",n:"Pferd"},     wolf:{e:"🐺",n:"Wolf"},
-  ghost:{e:"👻",n:"Geist"},
+  thunder: {
+    e: "⛈️",
+    n: "Gewitter"
+  },
+  rain: {
+    e: "🌧️",
+    n: "Regen"
+  },
+  wind: {
+    e: "💨",
+    n: "Wind"
+  },
+  birds: {
+    e: "🐦",
+    n: "Vögel"
+  },
+  fire: {
+    e: "🔥",
+    n: "Feuer"
+  },
+  water: {
+    e: "💧",
+    n: "Wasser"
+  },
+  ocean: {
+    e: "🌊",
+    n: "Meer"
+  },
+  forest: {
+    e: "🌲",
+    n: "Wald"
+  },
+  crickets: {
+    e: "🦗",
+    n: "Grillen"
+  },
+  bell: {
+    e: "🔔",
+    n: "Glocke"
+  },
+  horse: {
+    e: "🐴",
+    n: "Pferd"
+  },
+  wolf: {
+    e: "🐺",
+    n: "Wolf"
+  },
+  ghost: {
+    e: "👻",
+    n: "Geist"
+  }
 };
 const KW = {
-  gewitter:"thunder",donner:"thunder",blitz:"thunder",
-  regen:"rain",regnet:"rain",tropfen:"rain",prasselt:"rain",
-  wind:"wind",sturm:"wind",bläst:"wind",
-  vogel:"birds",vögel:"birds",zwitschert:"birds",singt:"birds",
-  feuer:"fire",flammen:"fire",knistert:"fire",lagerfeuer:"fire",
-  wasser:"water",bach:"water",fluss:"water",plätschert:"water",
-  meer:"ocean",wellen:"ocean",ozean:"ocean",strand:"ocean",
-  wald:"forest",bäume:"forest",blätter:"forest",
-  nacht:"crickets",grillen:"crickets",zirpen:"crickets",
-  glocke:"bell",läutet:"bell",bimmelt:"bell",
-  pferd:"horse",wiehert:"horse",galopp:"horse",
-  wolf:"wolf",heult:"wolf",wölfe:"wolf",
-  geist:"ghost",gespenst:"ghost",spukt:"ghost",
+  gewitter: "thunder",
+  donner: "thunder",
+  blitz: "thunder",
+  regen: "rain",
+  regnet: "rain",
+  tropfen: "rain",
+  prasselt: "rain",
+  wind: "wind",
+  sturm: "wind",
+  bläst: "wind",
+  vogel: "birds",
+  vögel: "birds",
+  zwitschert: "birds",
+  singt: "birds",
+  feuer: "fire",
+  flammen: "fire",
+  knistert: "fire",
+  lagerfeuer: "fire",
+  wasser: "water",
+  bach: "water",
+  fluss: "water",
+  plätschert: "water",
+  meer: "ocean",
+  wellen: "ocean",
+  ozean: "ocean",
+  strand: "ocean",
+  wald: "forest",
+  bäume: "forest",
+  blätter: "forest",
+  nacht: "crickets",
+  grillen: "crickets",
+  zirpen: "crickets",
+  glocke: "bell",
+  läutet: "bell",
+  bimmelt: "bell",
+  pferd: "horse",
+  wiehert: "horse",
+  galopp: "horse",
+  wolf: "wolf",
+  heult: "wolf",
+  wölfe: "wolf",
+  geist: "ghost",
+  gespenst: "ghost",
+  spukt: "ghost"
 };
-const AGE=[
-  {l:"2–4",v:"2-4",e:"🍼",d:"Erste Geschichten"},
-  {l:"5–7",v:"5-7",e:"🌈",d:"Kleines Abenteuer"},
-  {l:"8–10",v:"8-10",e:"⭐",d:"Großes Abenteuer"},
-  {l:"11–14",v:"11-14",e:"🚀",d:"Komplexe Welt"},
-];
-const AGE_P={
-  "2-4":"Sehr kurze Sätze (max 7 Wörter), magische Tiere, Wiederholungen, ca. 200 Wörter.",
-  "5-7":"Einfache klare Sätze, Abenteuer und Freundschaft, ca. 350 Wörter.",
-  "8-10":"Lebendige Beschreibungen, kleine Rätsel und Spannung, ca. 520 Wörter.",
-  "11-14":"Komplexe Charaktere, Wendepunkte, tiefere Themen, ca. 750 Wörter.",
+const AGE = [{
+  l: "2–4",
+  v: "2-4",
+  e: "🍼",
+  d: "Erste Geschichten"
+}, {
+  l: "5–7",
+  v: "5-7",
+  e: "🌈",
+  d: "Kleines Abenteuer"
+}, {
+  l: "8–10",
+  v: "8-10",
+  e: "⭐",
+  d: "Großes Abenteuer"
+}, {
+  l: "11–14",
+  v: "11-14",
+  e: "🚀",
+  d: "Komplexe Welt"
+}];
+const AGE_P = {
+  "2-4": "Sehr kurze Sätze (max 7 Wörter), magische Tiere, Wiederholungen, ca. 200 Wörter.",
+  "5-7": "Einfache klare Sätze, Abenteuer und Freundschaft, ca. 350 Wörter.",
+  "8-10": "Lebendige Beschreibungen, kleine Rätsel und Spannung, ca. 520 Wörter.",
+  "11-14": "Komplexe Charaktere, Wendepunkte, tiefere Themen, ca. 750 Wörter."
 };
-const parseStory=(c)=>{
-  const p=[],re=/\[SOUND:(\w+)\]/g;let l=0,m;
-  while((m=re.exec(c))!==null){if(m.index>l)p.push({t:"tx",v:c.slice(l,m.index)});p.push({t:"s",s:m[1]});l=m.index+m[0].length;}
-  if(l<c.length)p.push({t:"tx",v:c.slice(l)});return p;
+const parseStory = c => {
+  const p = [],
+    re = /\[SOUND:(\w+)\]/g;
+  let l = 0,
+    m;
+  while ((m = re.exec(c)) !== null) {
+    if (m.index > l) p.push({
+      t: "tx",
+      v: c.slice(l, m.index)
+    });
+    p.push({
+      t: "s",
+      s: m[1]
+    });
+    l = m.index + m[0].length;
+  }
+  if (l < c.length) p.push({
+    t: "tx",
+    v: c.slice(l)
+  });
+  return p;
 };
 
 // ═══════════════════════════════════════════════════════════
 //  APP
 // ═══════════════════════════════════════════════════════════
-function App(){
-  const [view,setView]=useState("library");
-  const [stories,setStories]=useState([]);
-  const [current,setCurrent]=useState(null);
-  const [listening,setListening]=useState(false);
-  const [flash,setFlash]=useState(null);
-  const [generating,setGenerating]=useState(false);
-  const [apiErr,setApiErr]=useState("");
-  const [age,setAge]=useState("5-7");
-  const [kw,setKw]=useState("");
-  const [len,setLen]=useState("medium");
-  const [vol,setVol]=useState(0.85);
-  const [apiKey,setApiKey]=useState(localStorage.getItem("ks_apikey")||"");
-  const [keyDraft,setKeyDraft]=useState(localStorage.getItem("ks_apikey")||"");
-  const [savedFlash,setSavedFlash]=useState(false);
-  const [prevView,setPrevView]=useState("library");
-
-  const lisRef=useRef(false),recRef=useRef(null),cdRef=useRef({}),ftRef=useRef(null);
-
-  useEffect(()=>{ currentVol=vol; },[vol]);
-
-  useEffect(()=>{
-    try{ const raw=localStorage.getItem("ks_stories"); if(raw) setStories(JSON.parse(raw)); }catch{}
-  },[]);
-
-  const save=(list)=>{ setStories(list); try{ localStorage.setItem("ks_stories",JSON.stringify(list)); }catch{} };
-
-  const saveKey=(k)=>{
+function App() {
+  const [view, setView] = useState("library");
+  const [stories, setStories] = useState([]);
+  const [current, setCurrent] = useState(null);
+  const [listening, setListening] = useState(false);
+  const [flash, setFlash] = useState(null);
+  const [generating, setGenerating] = useState(false);
+  const [apiErr, setApiErr] = useState("");
+  const [age, setAge] = useState("5-7");
+  const [kw, setKw] = useState("");
+  const [len, setLen] = useState("medium");
+  const [vol, setVol] = useState(0.85);
+  const [apiKey, setApiKey] = useState(localStorage.getItem("ks_apikey") || "");
+  const [keyDraft, setKeyDraft] = useState(localStorage.getItem("ks_apikey") || "");
+  const [savedFlash, setSavedFlash] = useState(false);
+  const [prevView, setPrevView] = useState("library");
+  const lisRef = useRef(false),
+    recRef = useRef(null),
+    cdRef = useRef({}),
+    ftRef = useRef(null);
+  useEffect(() => {
+    currentVol = vol;
+  }, [vol]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("ks_stories");
+      if (raw) setStories(JSON.parse(raw));
+    } catch {}
+  }, []);
+  const save = list => {
+    setStories(list);
+    try {
+      localStorage.setItem("ks_stories", JSON.stringify(list));
+    } catch {}
+  };
+  const saveKey = k => {
     setApiKey(k);
-    localStorage.setItem("ks_apikey",k);
+    localStorage.setItem("ks_apikey", k);
     setSavedFlash(true);
-    setTimeout(()=>setSavedFlash(false),2200);
+    setTimeout(() => setSavedFlash(false), 2200);
   };
-  const clearKey=()=>{
-    if(!confirm("API-Key wirklich aus diesem Browser löschen?")) return;
-    setApiKey(""); setKeyDraft(""); localStorage.removeItem("ks_apikey");
+  const clearKey = () => {
+    if (!confirm("API-Key wirklich aus diesem Browser löschen?")) return;
+    setApiKey("");
+    setKeyDraft("");
+    localStorage.removeItem("ks_apikey");
   };
-  const openSettings=()=>{ setPrevView(view); setKeyDraft(apiKey); setView("settings"); };
-
-  const sound=useCallback((key)=>{
-    const now=Date.now();
-    if(cdRef.current[key]&&now-cdRef.current[key]<3500) return;
-    cdRef.current[key]=now;
-    setFlash({s:key,id:now});
+  const openSettings = () => {
+    setPrevView(view);
+    setKeyDraft(apiKey);
+    setView("settings");
+  };
+  const sound = useCallback(key => {
+    const now = Date.now();
+    if (cdRef.current[key] && now - cdRef.current[key] < 3500) return;
+    cdRef.current[key] = now;
+    setFlash({
+      s: key,
+      id: now
+    });
     clearTimeout(ftRef.current);
-    ftRef.current=setTimeout(()=>setFlash(null),3200);
-    triggerSound(key).catch(()=>{});
-  },[]);
-
-  const startLis=useCallback(()=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){alert("Spracherkennung: Chrome/Edge oder Safari iOS 14.5+");return;}
-    lisRef.current=true; setListening(true);
-    const r=new SR(); r.lang="de-DE"; r.continuous=true; r.interimResults=true;
-    r.onresult=e=>{
-      const t=Array.from(e.results).slice(-4).map(x=>x[0].transcript).join(" ").toLowerCase();
-      Object.entries(KW).forEach(([k,s])=>{if(t.includes(k)) sound(s);});
+    ftRef.current = setTimeout(() => setFlash(null), 3200);
+    triggerSound(key).catch(() => {});
+  }, []);
+  const startLis = useCallback(() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert("Spracherkennung: Chrome/Edge oder Safari iOS 14.5+");
+      return;
+    }
+    lisRef.current = true;
+    setListening(true);
+    const r = new SR();
+    r.lang = "de-DE";
+    r.continuous = true;
+    r.interimResults = true;
+    r.onresult = e => {
+      const t = Array.from(e.results).slice(-4).map(x => x[0].transcript).join(" ").toLowerCase();
+      Object.entries(KW).forEach(([k, s]) => {
+        if (t.includes(k)) sound(s);
+      });
     };
-    r.onend=()=>{if(lisRef.current) try{r.start();}catch{}};
-    r.onerror=()=>{}; recRef.current=r; r.start();
-  },[sound]);
-
-  const stopLis=()=>{lisRef.current=false;setListening(false);try{recRef.current?.stop();}catch{};};
-
-  const generate=async()=>{
-    if(!kw.trim()) return;
-    if(!apiKey){ openSettings(); setApiErr("Bitte zuerst deinen Anthropic API-Key eingeben."); return; }
-    setGenerating(true); setApiErr("");
-    const wc={short:"ca. 200",medium:"ca. 400",long:"ca. 750"}[len];
-    const prompt=`Du bist ein Kindergeschichten-Autor. Schreibe eine Geschichte auf Deutsch.
+    r.onend = () => {
+      if (lisRef.current) try {
+        r.start();
+      } catch {}
+    };
+    r.onerror = () => {};
+    recRef.current = r;
+    r.start();
+  }, [sound]);
+  const stopLis = () => {
+    lisRef.current = false;
+    setListening(false);
+    try {
+      recRef.current?.stop();
+    } catch {}
+    ;
+  };
+  const generate = async () => {
+    if (!kw.trim()) return;
+    if (!apiKey) {
+      openSettings();
+      setApiErr("Bitte zuerst deinen Anthropic API-Key eingeben.");
+      return;
+    }
+    setGenerating(true);
+    setApiErr("");
+    const wc = {
+      short: "ca. 200",
+      medium: "ca. 400",
+      long: "ca. 750"
+    }[len];
+    const prompt = `Du bist ein Kindergeschichten-Autor. Schreibe eine Geschichte auf Deutsch.
 Altersgruppe: ${age} Jahre. ${AGE_P[age]}
 Schlagworte: ${kw}
 Länge: ${wc} Wörter
@@ -242,230 +680,784 @@ Beispiel: "Als das [SOUND:thunder]Gewitter losbrach, rannte Lena ins Haus."
 
 Nur gültiges JSON, kein Markdown:
 {"title":"...","content":"...","soundCues":["thunder","rain"],"summary":"1 Satz"}`;
-    try{
-      const res=await fetch("https://api.anthropic.com/v1/messages",{
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "x-api-key":apiKey,
-          "anthropic-version":"2023-06-01",
-          "anthropic-dangerous-direct-browser-access":"true"
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
         },
-        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1500,messages:[{role:"user",content:prompt}]}),
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1500,
+          messages: [{
+            role: "user",
+            content: prompt
+          }]
+        })
       });
-      const data=await res.json();
-      if(data.error) throw new Error(data.error.message);
-      let raw=data.content.map(b=>b.text||"").join("").trim();
-      raw=raw.replace(/^```(json)?\n?/,"").replace(/\n?```$/,"").trim();
-      const p=JSON.parse(raw);
-      const story={...p,id:Date.now().toString(),age,kw:kw.split(",").map(s=>s.trim()).filter(Boolean),at:new Date().toISOString()};
-      const up=[story,...stories]; save(up); setCurrent(story); setKw(""); setView("read");
-    }catch(e){ setApiErr(e.message); }
-    finally{ setGenerating(false); }
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      let raw = data.content.map(b => b.text || "").join("").trim();
+      raw = raw.replace(/^```(json)?\n?/, "").replace(/\n?```$/, "").trim();
+      const p = JSON.parse(raw);
+      const story = {
+        ...p,
+        id: Date.now().toString(),
+        age,
+        kw: kw.split(",").map(s => s.trim()).filter(Boolean),
+        at: new Date().toISOString()
+      };
+      const up = [story, ...stories];
+      save(up);
+      setCurrent(story);
+      setKw("");
+      setView("read");
+    } catch (e) {
+      setApiErr(e.message);
+    } finally {
+      setGenerating(false);
+    }
   };
-
-  const del=(id,e)=>{ e.stopPropagation(); if(!confirm("Löschen?"))return; save(stories.filter(s=>s.id!==id)); };
-
-  const exportDOC=()=>{
-    if(!current)return;
-    const txt=current.content.replace(/\[SOUND:\w+\]/g,"");
-    const h=`<html><head><meta charset="utf-8"><title>${current.title}</title></head><body style="font-family:Georgia;font-size:14pt;margin:3cm;line-height:1.9"><h1 style="color:#5a2d0c;text-align:center">${current.title}</h1><p style="text-align:center;color:#888">${current.age} Jahre · ${new Date(current.at).toLocaleDateString("de-DE")}</p><hr>${txt.split("\n").filter(Boolean).map(p=>`<p style="text-indent:1.5em">${p}</p>`).join("")}</body></html>`;
-    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([h],{type:"application/msword"})); a.download=current.title+".doc"; a.click();
+  const del = (id, e) => {
+    e.stopPropagation();
+    if (!confirm("Löschen?")) return;
+    save(stories.filter(s => s.id !== id));
   };
-
-  const G="#f5c842",P="#e8d5b0",M="#8a7a62",T="#4ecdc4",bd="rgba(245,197,80,0.18)";
-  const S={
-    app:{minHeight:"100vh",background:"linear-gradient(155deg,#0d0b1f 0%,#1a1040 55%,#0d1535 100%)",color:P,fontFamily:"Georgia,serif"},
-    hdr:{display:"flex",alignItems:"center",gap:12,padding:"13px 16px",background:"rgba(255,255,255,0.04)",borderBottom:`1px solid ${bd}`,position:"sticky",top:0,zIndex:10,backdropFilter:"blur(10px)"},
-    bod:{padding:"16px",maxWidth:680,margin:"0 auto"},
-    btn:(bg=G,fg="#0d0b1f")=>({background:bg,color:fg,border:"none",borderRadius:10,padding:"10px 18px",fontWeight:"bold",fontSize:14,cursor:"pointer",fontFamily:"sans-serif"}),
-    gh:{background:"transparent",border:`1.5px solid ${bd}`,color:G,borderRadius:10,padding:"8px 14px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif"},
-    inp:{background:"rgba(255,255,255,0.08)",border:`1.5px solid ${bd}`,borderRadius:10,padding:"12px 14px",color:P,fontSize:15,width:"100%",boxSizing:"border-box",outline:"none",fontFamily:"Georgia,serif"},
-    lbl:{display:"block",marginBottom:6,color:M,fontSize:11,fontWeight:"bold",fontFamily:"sans-serif",letterSpacing:.5,textTransform:"uppercase"},
-    aB:sel=>({flex:1,padding:"11px 5px",borderRadius:12,border:`2px solid ${sel?G:bd}`,background:sel?"rgba(245,200,66,0.12)":"rgba(255,255,255,0.04)",color:sel?G:M,cursor:"pointer",fontSize:11,textAlign:"center",fontFamily:"sans-serif"}),
-    pill:a=>({display:"inline-flex",alignItems:"center",gap:4,background:a?"rgba(245,200,66,0.2)":"rgba(255,255,255,0.07)",border:`1px solid ${a?G:bd}`,borderRadius:20,padding:"5px 11px",fontSize:13,margin:"3px 3px 3px 0",cursor:"pointer",fontFamily:"sans-serif"}),
+  const exportDOC = () => {
+    if (!current) return;
+    const txt = current.content.replace(/\[SOUND:\w+\]/g, "");
+    const h = `<html><head><meta charset="utf-8"><title>${current.title}</title></head><body style="font-family:Georgia;font-size:14pt;margin:3cm;line-height:1.9"><h1 style="color:#5a2d0c;text-align:center">${current.title}</h1><p style="text-align:center;color:#888">${current.age} Jahre · ${new Date(current.at).toLocaleDateString("de-DE")}</p><hr>${txt.split("\n").filter(Boolean).map(p => `<p style="text-indent:1.5em">${p}</p>`).join("")}</body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([h], {
+      type: "application/msword"
+    }));
+    a.download = current.title + ".doc";
+    a.click();
   };
-
-  const SettingsGear = ({ onBack }) => (
-    <button style={{...S.gh,padding:"7px 10px",fontSize:15}} onClick={openSettings} title="Einstellungen">⚙️</button>
-  );
-
-  if(view==="settings") return(
-    <div style={S.app}>
-      <div style={S.hdr}>
-        <button style={S.gh} onClick={()=>setView(prevView)}>← Zurück</button>
-        <h1 style={{margin:0,fontSize:16,fontWeight:"bold",color:G,flex:1}}>⚙️ Einstellungen</h1>
-      </div>
-      <div style={S.bod}>
-        <div style={{background:"rgba(255,255,255,0.05)",border:`1px solid ${bd}`,borderRadius:16,padding:"20px 18px",marginBottom:16}}>
-          <h3 style={{margin:"0 0 6px",color:G,fontSize:16}}>🔑 Anthropic API-Key</h3>
-          <p style={{margin:"0 0 14px",fontSize:12.5,color:M,fontFamily:"sans-serif",lineHeight:1.7}}>
-            Wird nur lokal in deinem Browser gespeichert (localStorage), niemals an einen Server außer Anthropic gesendet.
-            Einen Key erhältst du auf <span style={{color:T}}>console.anthropic.com</span>.
-          </p>
-          <label style={S.lbl}>API-Key</label>
-          <input type="password" placeholder="sk-ant-api03-..." value={keyDraft}
-            onChange={e=>setKeyDraft(e.target.value)}
-            style={{...S.inp,fontSize:13,marginBottom:12,fontFamily:"monospace"}}/>
-          <div style={{display:"flex",gap:8}}>
-            <button style={{...S.btn(),flex:1,padding:"12px",fontSize:14}} onClick={()=>saveKey(keyDraft.trim())}>
-              💾 Speichern
-            </button>
-            {apiKey&&<button style={{...S.gh,padding:"12px 16px",color:"#e08080",borderColor:"rgba(220,70,70,0.35)"}} onClick={clearKey}>
-              🗑️ Löschen
-            </button>}
-          </div>
-          {savedFlash&&<p style={{margin:"12px 0 0",color:"#6fcf74",fontSize:13,fontFamily:"sans-serif"}}>✓ Gespeichert!</p>}
-          <p style={{margin:"14px 0 0",fontSize:11,color:M,fontFamily:"sans-serif"}}>
-            Status: {apiKey ? <span style={{color:"#6fcf74"}}>✓ Key hinterlegt ({apiKey.slice(0,10)}…{apiKey.slice(-4)})</span> : <span style={{color:"#f5a623"}}>Kein Key hinterlegt</span>}
-          </p>
-        </div>
-
-        <div style={{background:"rgba(255,255,255,0.05)",border:`1px solid ${bd}`,borderRadius:16,padding:"18px"}}>
-          <h3 style={{margin:"0 0 8px",color:G,fontSize:15}}>ℹ️ Über diese App</h3>
-          <p style={{margin:0,fontSize:12.5,color:M,fontFamily:"sans-serif",lineHeight:1.7}}>
-            Klang-Geschichten erstellt altersgerechte KI-Geschichten mit passenden Naturklängen.
-            Alle Daten (Geschichten, API-Key) bleiben lokal in diesem Browser gespeichert.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-
-  if(view==="library") return(
-    <div style={S.app}>
-      <div style={S.hdr}>
-        <span style={{fontSize:24}}>📚</span>
-        <h1 style={{margin:0,fontSize:17,fontWeight:"bold",color:G,flex:1}}>Klang-Geschichten</h1>
-        <span style={{fontSize:11,color:M,fontFamily:"sans-serif",marginRight:4}}>{stories.length} {stories.length===1?"Geschichte":"Geschichten"}</span>
-        <SettingsGear/>
-      </div>
-      <div style={S.bod}>
-        <button style={{...S.btn(),width:"100%",padding:"16px",fontSize:16,borderRadius:14,marginBottom:22}} onClick={()=>setView("create")}>✨ Neue Geschichte erfinden</button>
-        {stories.length===0&&<div style={{textAlign:"center",padding:44}}>
-          <div style={{fontSize:52,marginBottom:12}}>🌙</div>
-          <p style={{color:M,fontFamily:"sans-serif",lineHeight:1.8}}>Noch keine Geschichten.<br/>Erfinde deine erste Klang-Geschichte!</p>
-        </div>}
-        {stories.map(s=>{const ag=AGE.find(a=>a.v===s.age);return(
-          <div key={s.id} style={{background:"rgba(255,255,255,0.06)",border:`1px solid ${bd}`,borderRadius:16,padding:"17px 15px",marginBottom:13,cursor:"pointer"}} onClick={()=>{setCurrent(s);setView("read");}}>
-            <div style={{display:"flex",justifyContent:"space-between",gap:10}}>
-              <div style={{flex:1,minWidth:0}}>
-                <h3 style={{margin:"0 0 4px",color:G,fontSize:16,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.title}</h3>
-                <p style={{margin:"0 0 8px",color:M,fontSize:13,fontFamily:"sans-serif",lineHeight:1.5}}>{s.summary}</p>
-                <div><span style={{...S.pill(false),cursor:"default"}}>{ag?.e} {s.age} J.</span>{s.soundCues?.slice(0,4).map(sc=><span key={sc} style={{...S.pill(false),cursor:"default"}}>{SM[sc]?.e}</span>)}</div>
-              </div>
-              <button style={{background:"rgba(220,70,70,0.15)",border:"1px solid rgba(220,70,70,0.3)",color:"#e08080",borderRadius:8,padding:"6px 10px",cursor:"pointer",fontSize:14,flexShrink:0,alignSelf:"flex-start"}} onClick={e=>del(s.id,e)}>🗑️</button>
-            </div>
-            <div style={{marginTop:7,fontSize:11,color:"rgba(138,122,98,0.6)",fontFamily:"sans-serif"}}>{new Date(s.at).toLocaleDateString("de-DE",{day:"2-digit",month:"long",year:"numeric"})}</div>
-          </div>
-        );})}
-      </div>
-    </div>
-  );
-
-  if(view==="create") return(
-    <div style={S.app}>
-      <div style={S.hdr}>
-        <button style={S.gh} onClick={()=>setView("library")}>← Bibliothek</button>
-        <h1 style={{margin:0,fontSize:16,fontWeight:"bold",color:G,flex:1}}>Geschichte erfinden</h1>
-        <SettingsGear/>
-      </div>
-      <div style={S.bod}>
-        {!apiKey&&<div style={{background:"rgba(245,166,35,0.1)",border:"1px solid rgba(245,166,35,0.35)",borderRadius:10,padding:"11px 14px",marginBottom:18,fontSize:12.5,color:"#f5a623",fontFamily:"sans-serif",display:"flex",alignItems:"center",gap:8}}>
-          🔑 Kein API-Key hinterlegt.
-          <span style={{textDecoration:"underline",cursor:"pointer",fontWeight:"bold"}} onClick={openSettings}>Jetzt einrichten →</span>
-        </div>}
-
-        <div style={{marginBottom:20}}>
-          <label style={S.lbl}>Altersgruppe</label>
-          <div style={{display:"flex",gap:7}}>
-            {AGE.map(a=><button key={a.v} style={S.aB(age===a.v)} onClick={()=>setAge(a.v)}>
-              <div style={{fontSize:18}}>{a.e}</div><div style={{fontWeight:"bold",marginTop:3}}>{a.l} J.</div><div style={{fontSize:10,marginTop:2,opacity:.7}}>{a.d}</div>
-            </button>)}
-          </div>
-        </div>
-
-        <div style={{marginBottom:18}}>
-          <label style={S.lbl}>Schlagworte / Themen</label>
-          <textarea style={{...S.inp,height:82,resize:"none",lineHeight:1.6}} placeholder="z.B. Bobo Siebenschläfer, Leo, Garten, Unwetter…" value={kw} onChange={e=>setKw(e.target.value)}/>
-        </div>
-
-        <div style={{marginBottom:20}}>
-          <label style={S.lbl}>Länge</label>
-          <div style={{display:"flex",gap:7}}>
-            {[["short","🕐","Kurz","~3 min"],["medium","🕑","Mittel","~8 min"],["long","🕒","Lang","~15 min"]].map(([v,ic,l,d])=>(
-              <button key={v} style={S.aB(len===v)} onClick={()=>setLen(v)}><div style={{fontSize:17}}>{ic}</div><div style={{fontWeight:"bold",marginTop:2}}>{l}</div><div style={{fontSize:10,marginTop:2,opacity:.7}}>{d}</div></button>
-            ))}
-          </div>
-        </div>
-
-        <div style={{marginBottom:10}}>
-          <label style={S.lbl}>Echte Naturaufnahmen – antippen zum Testen</label>
-          <div>{Object.entries(SM).map(([k,v])=><span key={k} style={S.pill(false)} onClick={()=>sound(k)}>{v.e} {v.n}</span>)}</div>
-        </div>
-
-        <div style={{marginBottom:20}}>
-          <label style={S.lbl}>Lautstärke</label>
-          <input type="range" min="0" max="1" step="0.05" value={vol} onChange={e=>setVol(+e.target.value)} style={{width:"100%",accentColor:G}}/>
-        </div>
-
-        {apiErr&&<div style={{background:"rgba(220,70,70,0.12)",border:"1px solid rgba(220,70,70,0.35)",borderRadius:10,padding:"12px 14px",marginBottom:14,color:"#e09090",fontSize:13,fontFamily:"sans-serif"}}>⚠️ {apiErr}</div>}
-
-        <button style={{...S.btn(),width:"100%",padding:"17px",fontSize:17,borderRadius:14,opacity:generating||!kw.trim()?0.5:1}} onClick={generate} disabled={generating||!kw.trim()}>
-          {generating?"✨ Wird erfunden…":"✨ Geschichte generieren"}
-        </button>
-        {generating&&<p style={{textAlign:"center",marginTop:14,color:M,fontSize:14,fontFamily:"sans-serif"}}>Einen Moment… 📖✨🌙</p>}
-      </div>
-    </div>
-  );
-
-  if(view==="read"&&current){
-    const parts=parseStory(current.content);
-    const ag=AGE.find(a=>a.v===current.age);
-    return(
-      <div style={S.app}>
-        <div style={S.hdr}>
-          <button style={S.gh} onClick={()=>{stopLis();setView("library");}}>← Bibliothek</button>
-          <h1 style={{margin:0,fontSize:14,fontWeight:"bold",color:G,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{current.title}</h1>
-        </div>
-        {flash&&<div style={{position:"fixed",top:62,right:14,background:G,color:"#0d0b1f",borderRadius:14,padding:"9px 16px",fontWeight:"bold",fontSize:18,zIndex:200,boxShadow:"0 4px 24px rgba(0,0,0,.4)",fontFamily:"sans-serif"}}>{SM[flash.s]?.e} {SM[flash.s]?.n}</div>}
-        <div style={S.bod}>
-          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
-            <button style={{...S.btn(listening?"#e05555":T,"#fff"),display:"flex",alignItems:"center",gap:5}} onClick={listening?stopLis:startLis}>{listening?<>🔴 Stop</>:<>🎙️ Zuhören</>}</button>
-            <button style={S.gh} onClick={()=>window.print()}>🖨️ PDF</button>
-            <button style={S.gh} onClick={exportDOC}>📄 Word</button>
-            <button style={{...S.gh,marginLeft:"auto"}} onClick={()=>{stopLis();setView("create");}}>✨ Neu</button>
-          </div>
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-            <span style={{fontSize:12,color:M,fontFamily:"sans-serif"}}>🔈</span>
-            <input type="range" min="0" max="1" step="0.05" value={vol} onChange={e=>setVol(+e.target.value)} style={{flex:1,accentColor:G}}/>
-          </div>
-          {listening&&<div style={{background:"rgba(78,205,196,0.1)",border:"1px solid rgba(78,205,196,0.3)",borderRadius:11,padding:"10px 14px",marginBottom:12,fontSize:13,color:T,fontFamily:"sans-serif",lineHeight:1.6}}>🎙️ Ich höre zu – lies laut vor! Klänge kommen automatisch.</div>}
-          <div style={{fontSize:11,color:M,fontFamily:"sans-serif",marginBottom:4}}>{ag?.e} {current.age} Jahre · {current.kw?.join(", ")}</div>
-          <h2 style={{color:G,fontSize:23,margin:"0 0 6px",lineHeight:1.25}}>{current.title}</h2>
-          {current.soundCues?.length>0&&<div style={{marginBottom:14}}>
-            <p style={{fontSize:11,color:M,fontFamily:"sans-serif",margin:"0 0 5px"}}>Klänge antippen:</p>
-            {current.soundCues.map(sc=><span key={sc} style={S.pill(flash?.s===sc)} onClick={()=>sound(sc)}>{SM[sc]?.e} {SM[sc]?.n}</span>)}
-          </div>}
-          <hr style={{border:"none",borderTop:`1px solid ${bd}`,margin:"0 0 20px"}}/>
-          <div style={{lineHeight:2,fontSize:17,color:P}}>
-            {parts.map((p,i)=>{
-              if(p.t==="tx") return <span key={i}>{p.v}</span>;
-              const m=SM[p.s];
-              return(<span key={i} style={{display:"inline-flex",alignItems:"center",margin:"0 3px",verticalAlign:"middle"}}>
-                <button onClick={()=>sound(p.s)} style={{background:"rgba(245,200,66,0.15)",border:"1px solid rgba(245,200,66,0.35)",borderRadius:18,padding:"3px 10px",cursor:"pointer",fontSize:14,color:G,fontFamily:"sans-serif"}}>{m?.e} <span style={{fontSize:11}}>{m?.n}</span></button>
-              </span>);
-            })}
-          </div>
-          <div style={{height:40}}/>
-        </div>
-      </div>
-    );
+  const G = "#f5c842",
+    P = "#e8d5b0",
+    M = "#8a7a62",
+    T = "#4ecdc4",
+    bd = "rgba(245,197,80,0.18)";
+  const S = {
+    app: {
+      minHeight: "100vh",
+      background: "linear-gradient(155deg,#0d0b1f 0%,#1a1040 55%,#0d1535 100%)",
+      color: P,
+      fontFamily: "Georgia,serif"
+    },
+    hdr: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      padding: "13px 16px",
+      background: "rgba(255,255,255,0.04)",
+      borderBottom: `1px solid ${bd}`,
+      position: "sticky",
+      top: 0,
+      zIndex: 10,
+      backdropFilter: "blur(10px)"
+    },
+    bod: {
+      padding: "16px",
+      maxWidth: 680,
+      margin: "0 auto"
+    },
+    btn: (bg = G, fg = "#0d0b1f") => ({
+      background: bg,
+      color: fg,
+      border: "none",
+      borderRadius: 10,
+      padding: "10px 18px",
+      fontWeight: "bold",
+      fontSize: 14,
+      cursor: "pointer",
+      fontFamily: "sans-serif"
+    }),
+    gh: {
+      background: "transparent",
+      border: `1.5px solid ${bd}`,
+      color: G,
+      borderRadius: 10,
+      padding: "8px 14px",
+      fontSize: 13,
+      cursor: "pointer",
+      fontFamily: "sans-serif"
+    },
+    inp: {
+      background: "rgba(255,255,255,0.08)",
+      border: `1.5px solid ${bd}`,
+      borderRadius: 10,
+      padding: "12px 14px",
+      color: P,
+      fontSize: 15,
+      width: "100%",
+      boxSizing: "border-box",
+      outline: "none",
+      fontFamily: "Georgia,serif"
+    },
+    lbl: {
+      display: "block",
+      marginBottom: 6,
+      color: M,
+      fontSize: 11,
+      fontWeight: "bold",
+      fontFamily: "sans-serif",
+      letterSpacing: .5,
+      textTransform: "uppercase"
+    },
+    aB: sel => ({
+      flex: 1,
+      padding: "11px 5px",
+      borderRadius: 12,
+      border: `2px solid ${sel ? G : bd}`,
+      background: sel ? "rgba(245,200,66,0.12)" : "rgba(255,255,255,0.04)",
+      color: sel ? G : M,
+      cursor: "pointer",
+      fontSize: 11,
+      textAlign: "center",
+      fontFamily: "sans-serif"
+    }),
+    pill: a => ({
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 4,
+      background: a ? "rgba(245,200,66,0.2)" : "rgba(255,255,255,0.07)",
+      border: `1px solid ${a ? G : bd}`,
+      borderRadius: 20,
+      padding: "5px 11px",
+      fontSize: 13,
+      margin: "3px 3px 3px 0",
+      cursor: "pointer",
+      fontFamily: "sans-serif"
+    })
+  };
+  const SettingsGear = ({
+    onBack
+  }) => /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...S.gh,
+      padding: "7px 10px",
+      fontSize: 15
+    },
+    onClick: openSettings,
+    title: "Einstellungen"
+  }, "⚙️");
+  if (view === "settings") return /*#__PURE__*/React.createElement("div", {
+    style: S.app
+  }, /*#__PURE__*/React.createElement("div", {
+    style: S.hdr
+  }, /*#__PURE__*/React.createElement("button", {
+    style: S.gh,
+    onClick: () => setView(prevView)
+  }, "← Zurück"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      margin: 0,
+      fontSize: 16,
+      fontWeight: "bold",
+      color: G,
+      flex: 1
+    }
+  }, "⚙️ Einstellungen")), /*#__PURE__*/React.createElement("div", {
+    style: S.bod
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.05)",
+      border: `1px solid ${bd}`,
+      borderRadius: 16,
+      padding: "20px 18px",
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: "0 0 6px",
+      color: G,
+      fontSize: 16
+    }
+  }, "🔑 Anthropic API-Key"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 14px",
+      fontSize: 12.5,
+      color: M,
+      fontFamily: "sans-serif",
+      lineHeight: 1.7
+    }
+  }, "Wird nur lokal in deinem Browser gespeichert (localStorage), niemals an einen Server außer Anthropic gesendet. Einen Key erhältst du auf ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: T
+    }
+  }, "console.anthropic.com"), "."), /*#__PURE__*/React.createElement("label", {
+    style: S.lbl
+  }, "API-Key"), /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    placeholder: "sk-ant-api03-...",
+    value: keyDraft,
+    onChange: e => setKeyDraft(e.target.value),
+    style: {
+      ...S.inp,
+      fontSize: 13,
+      marginBottom: 12,
+      fontFamily: "monospace"
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...S.btn(),
+      flex: 1,
+      padding: "12px",
+      fontSize: 14
+    },
+    onClick: () => saveKey(keyDraft.trim())
+  }, "💾 Speichern"), apiKey && /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...S.gh,
+      padding: "12px 16px",
+      color: "#e08080",
+      borderColor: "rgba(220,70,70,0.35)"
+    },
+    onClick: clearKey
+  }, "🗑️ Löschen")), savedFlash && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "12px 0 0",
+      color: "#6fcf74",
+      fontSize: 13,
+      fontFamily: "sans-serif"
+    }
+  }, "✓ Gespeichert!"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "14px 0 0",
+      fontSize: 11,
+      color: M,
+      fontFamily: "sans-serif"
+    }
+  }, "Status: ", apiKey ? /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#6fcf74"
+    }
+  }, "✓ Key hinterlegt (", apiKey.slice(0, 10), "…", apiKey.slice(-4), ")") : /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#f5a623"
+    }
+  }, "Kein Key hinterlegt"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.05)",
+      border: `1px solid ${bd}`,
+      borderRadius: 16,
+      padding: "18px"
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: "0 0 8px",
+      color: G,
+      fontSize: 15
+    }
+  }, "ℹ️ Über diese App"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 12.5,
+      color: M,
+      fontFamily: "sans-serif",
+      lineHeight: 1.7
+    }
+  }, "Klang-Geschichten erstellt altersgerechte KI-Geschichten mit passenden Naturklängen. Alle Daten (Geschichten, API-Key) bleiben lokal in diesem Browser gespeichert."))));
+  if (view === "library") return /*#__PURE__*/React.createElement("div", {
+    style: S.app
+  }, /*#__PURE__*/React.createElement("div", {
+    style: S.hdr
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 24
+    }
+  }, "📚"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      margin: 0,
+      fontSize: 17,
+      fontWeight: "bold",
+      color: G,
+      flex: 1
+    }
+  }, "Klang-Geschichten"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: M,
+      fontFamily: "sans-serif",
+      marginRight: 4
+    }
+  }, stories.length, " ", stories.length === 1 ? "Geschichte" : "Geschichten"), /*#__PURE__*/React.createElement(SettingsGear, null)), /*#__PURE__*/React.createElement("div", {
+    style: S.bod
+  }, /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...S.btn(),
+      width: "100%",
+      padding: "16px",
+      fontSize: 16,
+      borderRadius: 14,
+      marginBottom: 22
+    },
+    onClick: () => setView("create")
+  }, "✨ Neue Geschichte erfinden"), stories.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "center",
+      padding: 44
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 52,
+      marginBottom: 12
+    }
+  }, "🌙"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: M,
+      fontFamily: "sans-serif",
+      lineHeight: 1.8
+    }
+  }, "Noch keine Geschichten.", /*#__PURE__*/React.createElement("br", null), "Erfinde deine erste Klang-Geschichte!")), stories.map(s => {
+    const ag = AGE.find(a => a.v === s.age);
+    return /*#__PURE__*/React.createElement("div", {
+      key: s.id,
+      style: {
+        background: "rgba(255,255,255,0.06)",
+        border: `1px solid ${bd}`,
+        borderRadius: 16,
+        padding: "17px 15px",
+        marginBottom: 13,
+        cursor: "pointer"
+      },
+      onClick: () => {
+        setCurrent(s);
+        setView("read");
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 0
+      }
+    }, /*#__PURE__*/React.createElement("h3", {
+      style: {
+        margin: "0 0 4px",
+        color: G,
+        fontSize: 16,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap"
+      }
+    }, s.title), /*#__PURE__*/React.createElement("p", {
+      style: {
+        margin: "0 0 8px",
+        color: M,
+        fontSize: 13,
+        fontFamily: "sans-serif",
+        lineHeight: 1.5
+      }
+    }, s.summary), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+      style: {
+        ...S.pill(false),
+        cursor: "default"
+      }
+    }, ag?.e, " ", s.age, " J."), s.soundCues?.slice(0, 4).map(sc => /*#__PURE__*/React.createElement("span", {
+      key: sc,
+      style: {
+        ...S.pill(false),
+        cursor: "default"
+      }
+    }, SM[sc]?.e)))), /*#__PURE__*/React.createElement("button", {
+      style: {
+        background: "rgba(220,70,70,0.15)",
+        border: "1px solid rgba(220,70,70,0.3)",
+        color: "#e08080",
+        borderRadius: 8,
+        padding: "6px 10px",
+        cursor: "pointer",
+        fontSize: 14,
+        flexShrink: 0,
+        alignSelf: "flex-start"
+      },
+      onClick: e => del(s.id, e)
+    }, "🗑️")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 7,
+        fontSize: 11,
+        color: "rgba(138,122,98,0.6)",
+        fontFamily: "sans-serif"
+      }
+    }, new Date(s.at).toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    })));
+  })));
+  if (view === "create") return /*#__PURE__*/React.createElement("div", {
+    style: S.app
+  }, /*#__PURE__*/React.createElement("div", {
+    style: S.hdr
+  }, /*#__PURE__*/React.createElement("button", {
+    style: S.gh,
+    onClick: () => setView("library")
+  }, "← Bibliothek"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      margin: 0,
+      fontSize: 16,
+      fontWeight: "bold",
+      color: G,
+      flex: 1
+    }
+  }, "Geschichte erfinden"), /*#__PURE__*/React.createElement(SettingsGear, null)), /*#__PURE__*/React.createElement("div", {
+    style: S.bod
+  }, !apiKey && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(245,166,35,0.1)",
+      border: "1px solid rgba(245,166,35,0.35)",
+      borderRadius: 10,
+      padding: "11px 14px",
+      marginBottom: 18,
+      fontSize: 12.5,
+      color: "#f5a623",
+      fontFamily: "sans-serif",
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, "🔑 Kein API-Key hinterlegt.", /*#__PURE__*/React.createElement("span", {
+    style: {
+      textDecoration: "underline",
+      cursor: "pointer",
+      fontWeight: "bold"
+    },
+    onClick: openSettings
+  }, "Jetzt einrichten →")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: S.lbl
+  }, "Altersgruppe"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 7
+    }
+  }, AGE.map(a => /*#__PURE__*/React.createElement("button", {
+    key: a.v,
+    style: S.aB(age === a.v),
+    onClick: () => setAge(a.v)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 18
+    }
+  }, a.e), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: "bold",
+      marginTop: 3
+    }
+  }, a.l, " J."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      marginTop: 2,
+      opacity: .7
+    }
+  }, a.d))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: S.lbl
+  }, "Schlagworte / Themen"), /*#__PURE__*/React.createElement("textarea", {
+    style: {
+      ...S.inp,
+      height: 82,
+      resize: "none",
+      lineHeight: 1.6
+    },
+    placeholder: "z.B. Bobo Siebenschläfer, Leo, Garten, Unwetter…",
+    value: kw,
+    onChange: e => setKw(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: S.lbl
+  }, "Länge"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 7
+    }
+  }, [["short", "🕐", "Kurz", "~3 min"], ["medium", "🕑", "Mittel", "~8 min"], ["long", "🕒", "Lang", "~15 min"]].map(([v, ic, l, d]) => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    style: S.aB(len === v),
+    onClick: () => setLen(v)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 17
+    }
+  }, ic), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: "bold",
+      marginTop: 2
+    }
+  }, l), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      marginTop: 2,
+      opacity: .7
+    }
+  }, d))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: S.lbl
+  }, "Echte Naturaufnahmen – antippen zum Testen"), /*#__PURE__*/React.createElement("div", null, Object.entries(SM).map(([k, v]) => /*#__PURE__*/React.createElement("span", {
+    key: k,
+    style: S.pill(false),
+    onClick: () => sound(k)
+  }, v.e, " ", v.n)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: S.lbl
+  }, "Lautstärke"), /*#__PURE__*/React.createElement("input", {
+    type: "range",
+    min: "0",
+    max: "1",
+    step: "0.05",
+    value: vol,
+    onChange: e => setVol(+e.target.value),
+    style: {
+      width: "100%",
+      accentColor: G
+    }
+  })), apiErr && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(220,70,70,0.12)",
+      border: "1px solid rgba(220,70,70,0.35)",
+      borderRadius: 10,
+      padding: "12px 14px",
+      marginBottom: 14,
+      color: "#e09090",
+      fontSize: 13,
+      fontFamily: "sans-serif"
+    }
+  }, "⚠️ ", apiErr), /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...S.btn(),
+      width: "100%",
+      padding: "17px",
+      fontSize: 17,
+      borderRadius: 14,
+      opacity: generating || !kw.trim() ? 0.5 : 1
+    },
+    onClick: generate,
+    disabled: generating || !kw.trim()
+  }, generating ? "✨ Wird erfunden…" : "✨ Geschichte generieren"), generating && /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: "center",
+      marginTop: 14,
+      color: M,
+      fontSize: 14,
+      fontFamily: "sans-serif"
+    }
+  }, "Einen Moment… 📖✨🌙")));
+  if (view === "read" && current) {
+    const parts = parseStory(current.content);
+    const ag = AGE.find(a => a.v === current.age);
+    return /*#__PURE__*/React.createElement("div", {
+      style: S.app
+    }, /*#__PURE__*/React.createElement("div", {
+      style: S.hdr
+    }, /*#__PURE__*/React.createElement("button", {
+      style: S.gh,
+      onClick: () => {
+        stopLis();
+        setView("library");
+      }
+    }, "← Bibliothek"), /*#__PURE__*/React.createElement("h1", {
+      style: {
+        margin: 0,
+        fontSize: 14,
+        fontWeight: "bold",
+        color: G,
+        flex: 1,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap"
+      }
+    }, current.title)), flash && /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: "fixed",
+        top: 62,
+        right: 14,
+        background: G,
+        color: "#0d0b1f",
+        borderRadius: 14,
+        padding: "9px 16px",
+        fontWeight: "bold",
+        fontSize: 18,
+        zIndex: 200,
+        boxShadow: "0 4px 24px rgba(0,0,0,.4)",
+        fontFamily: "sans-serif"
+      }
+    }, SM[flash.s]?.e, " ", SM[flash.s]?.n), /*#__PURE__*/React.createElement("div", {
+      style: S.bod
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 8,
+        flexWrap: "wrap",
+        marginBottom: 14
+      }
+    }, /*#__PURE__*/React.createElement("button", {
+      style: {
+        ...S.btn(listening ? "#e05555" : T, "#fff"),
+        display: "flex",
+        alignItems: "center",
+        gap: 5
+      },
+      onClick: listening ? stopLis : startLis
+    }, listening ? /*#__PURE__*/React.createElement(React.Fragment, null, "🔴 Stop") : /*#__PURE__*/React.createElement(React.Fragment, null, "🎙️ Zuhören")), /*#__PURE__*/React.createElement("button", {
+      style: S.gh,
+      onClick: () => window.print()
+    }, "🖨️ PDF"), /*#__PURE__*/React.createElement("button", {
+      style: S.gh,
+      onClick: exportDOC
+    }, "📄 Word"), /*#__PURE__*/React.createElement("button", {
+      style: {
+        ...S.gh,
+        marginLeft: "auto"
+      },
+      onClick: () => {
+        stopLis();
+        setView("create");
+      }
+    }, "✨ Neu")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        marginBottom: 12
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        color: M,
+        fontFamily: "sans-serif"
+      }
+    }, "🔈"), /*#__PURE__*/React.createElement("input", {
+      type: "range",
+      min: "0",
+      max: "1",
+      step: "0.05",
+      value: vol,
+      onChange: e => setVol(+e.target.value),
+      style: {
+        flex: 1,
+        accentColor: G
+      }
+    })), listening && /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: "rgba(78,205,196,0.1)",
+        border: "1px solid rgba(78,205,196,0.3)",
+        borderRadius: 11,
+        padding: "10px 14px",
+        marginBottom: 12,
+        fontSize: 13,
+        color: T,
+        fontFamily: "sans-serif",
+        lineHeight: 1.6
+      }
+    }, "🎙️ Ich höre zu – lies laut vor! Klänge kommen automatisch."), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: M,
+        fontFamily: "sans-serif",
+        marginBottom: 4
+      }
+    }, ag?.e, " ", current.age, " Jahre · ", current.kw?.join(", ")), /*#__PURE__*/React.createElement("h2", {
+      style: {
+        color: G,
+        fontSize: 23,
+        margin: "0 0 6px",
+        lineHeight: 1.25
+      }
+    }, current.title), current.soundCues?.length > 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginBottom: 14
+      }
+    }, /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: 11,
+        color: M,
+        fontFamily: "sans-serif",
+        margin: "0 0 5px"
+      }
+    }, "Klänge antippen:"), current.soundCues.map(sc => /*#__PURE__*/React.createElement("span", {
+      key: sc,
+      style: S.pill(flash?.s === sc),
+      onClick: () => sound(sc)
+    }, SM[sc]?.e, " ", SM[sc]?.n))), /*#__PURE__*/React.createElement("hr", {
+      style: {
+        border: "none",
+        borderTop: `1px solid ${bd}`,
+        margin: "0 0 20px"
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        lineHeight: 2,
+        fontSize: 17,
+        color: P
+      }
+    }, parts.map((p, i) => {
+      if (p.t === "tx") return /*#__PURE__*/React.createElement("span", {
+        key: i
+      }, p.v);
+      const m = SM[p.s];
+      return /*#__PURE__*/React.createElement("span", {
+        key: i,
+        style: {
+          display: "inline-flex",
+          alignItems: "center",
+          margin: "0 3px",
+          verticalAlign: "middle"
+        }
+      }, /*#__PURE__*/React.createElement("button", {
+        onClick: () => sound(p.s),
+        style: {
+          background: "rgba(245,200,66,0.15)",
+          border: "1px solid rgba(245,200,66,0.35)",
+          borderRadius: 18,
+          padding: "3px 10px",
+          cursor: "pointer",
+          fontSize: 14,
+          color: G,
+          fontFamily: "sans-serif"
+        }
+      }, m?.e, " ", /*#__PURE__*/React.createElement("span", {
+        style: {
+          fontSize: 11
+        }
+      }, m?.n)));
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 40
+      }
+    })));
   }
   return null;
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.createElement(App, null));
 </script>
 </body>
 </html>
