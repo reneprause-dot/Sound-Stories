@@ -931,14 +931,61 @@ function App() {
   const [savedFlash, setSavedFlash] = useState(false);
   const [prevView, setPrevView] = useState("library");
   const [kwListening, setKwListening] = useState(false);
+  const [updateBanner, setUpdateBanner] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [readPartIdx, setReadPartIdx] = useState(-1);
   const lisRef = useRef(false),
     recRef = useRef(null),
     cdRef = useRef({}),
     ftRef = useRef(null);
   const kwRecRef = useRef(null);
+  const readingRef = useRef(false),
+    readPartsRef = useRef([]),
+    readIdxRef = useRef(0);
   useEffect(() => {
     currentVol = vol;
   }, [vol]);
+
+  // ── Versionsprüfung: Vergleicht neuesten GitHub-Commit mit
+  //    gespeicherter Version. Bei Unterschied → Hard-Refresh
+  //    mit Cache-Busting, damit garantiert die neueste Datei lädt.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const host = window.location.hostname; // z.B. "name.github.io"
+        const owner = host.split(".")[0];
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        const repo = pathParts[0];
+        if (!owner || !repo || !host.endsWith("github.io")) return; // lokal/unbekannt → überspringen
+
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits?path=index.html&per_page=1`, {
+          cache: "no-store"
+        });
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        const latestSha = data?.[0]?.sha;
+        if (!latestSha || cancelled) return;
+        const storedSha = localStorage.getItem("ks_version_sha");
+        if (!storedSha) {
+          localStorage.setItem("ks_version_sha", latestSha);
+          return;
+        }
+        if (storedSha !== latestSha) {
+          localStorage.setItem("ks_version_sha", latestSha);
+          setUpdateBanner(true);
+          setTimeout(() => {
+            const url = new URL(window.location.href);
+            url.searchParams.set("_v", Date.now().toString());
+            window.location.href = url.toString();
+          }, 900);
+        }
+      } catch (e) {/* offline / API-Limit erreicht → stillschweigend überspringen */}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   useEffect(() => {
     try {
       const raw = localStorage.getItem("ks_stories");
@@ -1016,6 +1063,7 @@ function App() {
       alert("Spracherkennung: Chrome/Edge oder Safari iOS 14.5+");
       return;
     }
+    stopReading(); // Vorlesen und Zuhören schließen sich gegenseitig aus
     lisRef.current = true;
     setListening(true);
     const r = new SR();
@@ -1045,6 +1093,72 @@ function App() {
     } catch {}
     ;
   };
+
+  // ── Vorlesefunktion: liest die Geschichte laut vor (Sprachsynthese)
+  //    und triggert dabei automatisch die Klänge an den Marker-Stellen ──
+  const stopReading = useCallback(() => {
+    readingRef.current = false;
+    setReading(false);
+    setReadPartIdx(-1);
+    try {
+      window.speechSynthesis.cancel();
+    } catch {}
+  }, []);
+  const startReading = useCallback(() => {
+    if (!("speechSynthesis" in window)) {
+      alert("Vorlesefunktion: Dieser Browser unterstützt keine Sprachsynthese.");
+      return;
+    }
+    if (!current) return;
+    stopLis(); // Mikrofon-Zuhören und Vorlesen schließen sich gegenseitig aus
+    try {
+      window.speechSynthesis.cancel();
+    } catch {}
+    const parts = parseStory(current.content);
+    readPartsRef.current = parts;
+    readIdxRef.current = 0;
+    readingRef.current = true;
+    setReading(true);
+    const playNext = () => {
+      if (!readingRef.current) return;
+      const idx = readIdxRef.current;
+      if (idx >= readPartsRef.current.length) {
+        stopReading();
+        return;
+      }
+      const part = readPartsRef.current[idx];
+      setReadPartIdx(idx);
+      if (part.t === "s") {
+        sound(part.s);
+        readIdxRef.current = idx + 1;
+        setTimeout(playNext, 700); // kurze Pause, damit der Klang wirken kann
+        return;
+      }
+      const text = (part.v || "").trim();
+      if (!text) {
+        readIdxRef.current = idx + 1;
+        playNext();
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      u.rate = 0.94;
+      u.pitch = 1;
+      u.volume = currentVol;
+      u.onend = () => {
+        if (!readingRef.current) return;
+        readIdxRef.current = idx + 1;
+        playNext();
+      };
+      u.onerror = () => {
+        if (!readingRef.current) return;
+        readIdxRef.current = idx + 1;
+        playNext();
+      };
+      window.speechSynthesis.speak(u);
+    };
+    playNext();
+  }, [current, sound, stopReading]);
   const generate = async () => {
     if (!kw.trim()) return;
     if (!apiKey) {
@@ -1239,7 +1353,23 @@ Nur gültiges JSON, kein Markdown:
   }, "⚙️");
   if (view === "settings") return /*#__PURE__*/React.createElement("div", {
     style: S.app
-  }, /*#__PURE__*/React.createElement("div", {
+  }, updateBanner && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 9999,
+      background: "linear-gradient(90deg,#f5c842,#e8a832)",
+      color: "#1a1008",
+      textAlign: "center",
+      padding: "10px 16px",
+      fontSize: 13,
+      fontWeight: "bold",
+      fontFamily: "sans-serif",
+      boxShadow: "0 2px 12px rgba(0,0,0,.3)"
+    }
+  }, "✨ Neue Version verfügbar – lade neu..."), /*#__PURE__*/React.createElement("div", {
     style: S.hdr
   }, /*#__PURE__*/React.createElement("button", {
     style: S.gh,
@@ -1360,7 +1490,23 @@ Nur gültiges JSON, kein Markdown:
   }, "Klang-Geschichten erstellt altersgerechte KI-Geschichten mit passenden Naturklängen. Alle Daten (Geschichten, API-Key) bleiben lokal in diesem Browser gespeichert."))));
   if (view === "library") return /*#__PURE__*/React.createElement("div", {
     style: S.app
-  }, /*#__PURE__*/React.createElement("div", {
+  }, updateBanner && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 9999,
+      background: "linear-gradient(90deg,#f5c842,#e8a832)",
+      color: "#1a1008",
+      textAlign: "center",
+      padding: "10px 16px",
+      fontSize: 13,
+      fontWeight: "bold",
+      fontFamily: "sans-serif",
+      boxShadow: "0 2px 12px rgba(0,0,0,.3)"
+    }
+  }, "✨ Neue Version verfügbar – lade neu..."), /*#__PURE__*/React.createElement("div", {
     style: S.hdr
   }, /*#__PURE__*/React.createElement("span", {
     style: {
@@ -1492,7 +1638,23 @@ Nur gültiges JSON, kein Markdown:
   })));
   if (view === "create") return /*#__PURE__*/React.createElement("div", {
     style: S.app
-  }, /*#__PURE__*/React.createElement("div", {
+  }, updateBanner && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 9999,
+      background: "linear-gradient(90deg,#f5c842,#e8a832)",
+      color: "#1a1008",
+      textAlign: "center",
+      padding: "10px 16px",
+      fontSize: 13,
+      fontWeight: "bold",
+      fontFamily: "sans-serif",
+      boxShadow: "0 2px 12px rgba(0,0,0,.3)"
+    }
+  }, "✨ Neue Version verfügbar – lade neu..."), /*#__PURE__*/React.createElement("div", {
     style: S.hdr
   }, /*#__PURE__*/React.createElement("button", {
     style: S.gh,
@@ -1699,12 +1861,29 @@ Nur gültiges JSON, kein Markdown:
     const ag = AGE.find(a => a.v === current.age);
     return /*#__PURE__*/React.createElement("div", {
       style: S.app
-    }, /*#__PURE__*/React.createElement("div", {
+    }, updateBanner && /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 9999,
+        background: "linear-gradient(90deg,#f5c842,#e8a832)",
+        color: "#1a1008",
+        textAlign: "center",
+        padding: "10px 16px",
+        fontSize: 13,
+        fontWeight: "bold",
+        fontFamily: "sans-serif",
+        boxShadow: "0 2px 12px rgba(0,0,0,.3)"
+      }
+    }, "✨ Neue Version verfügbar – lade neu..."), /*#__PURE__*/React.createElement("div", {
       style: S.hdr
     }, /*#__PURE__*/React.createElement("button", {
       style: S.gh,
       onClick: () => {
         stopLis();
+        stopReading();
         setView("library");
       }
     }, "← Bibliothek"), /*#__PURE__*/React.createElement("h1", {
@@ -1744,12 +1923,24 @@ Nur gültiges JSON, kein Markdown:
       }
     }, /*#__PURE__*/React.createElement("button", {
       style: {
+        ...S.btn(reading ? "#e05555" : "#a875e0", "#fff"),
+        display: "flex",
+        alignItems: "center",
+        gap: 5,
+        opacity: listening ? 0.45 : 1
+      },
+      onClick: reading ? stopReading : startReading,
+      disabled: listening
+    }, reading ? /*#__PURE__*/React.createElement(React.Fragment, null, "⏹️ Stop") : /*#__PURE__*/React.createElement(React.Fragment, null, "🔊 Vorlesen")), /*#__PURE__*/React.createElement("button", {
+      style: {
         ...S.btn(listening ? "#e05555" : T, "#fff"),
         display: "flex",
         alignItems: "center",
-        gap: 5
+        gap: 5,
+        opacity: reading ? 0.45 : 1
       },
-      onClick: listening ? stopLis : startLis
+      onClick: listening ? stopLis : startLis,
+      disabled: reading
     }, listening ? /*#__PURE__*/React.createElement(React.Fragment, null, "🔴 Stop") : /*#__PURE__*/React.createElement(React.Fragment, null, "🎙️ Zuhören")), /*#__PURE__*/React.createElement("button", {
       style: S.gh,
       onClick: () => window.print()
@@ -1763,6 +1954,7 @@ Nur gültiges JSON, kein Markdown:
       },
       onClick: () => {
         stopLis();
+        stopReading();
         setView("create");
       }
     }, "✨ Neu")), /*#__PURE__*/React.createElement("div", {
@@ -1789,7 +1981,19 @@ Nur gültiges JSON, kein Markdown:
         flex: 1,
         accentColor: G
       }
-    })), listening && /*#__PURE__*/React.createElement("div", {
+    })), reading && /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: "rgba(168,117,224,0.12)",
+        border: "1px solid rgba(168,117,224,0.35)",
+        borderRadius: 11,
+        padding: "10px 14px",
+        marginBottom: 12,
+        fontSize: 13,
+        color: "#c9a8f0",
+        fontFamily: "sans-serif",
+        lineHeight: 1.6
+      }
+    }, "🔊 Ich lese vor – Klänge kommen automatisch an den passenden Stellen."), listening && /*#__PURE__*/React.createElement("div", {
       style: {
         background: "rgba(78,205,196,0.1)",
         border: "1px solid rgba(78,205,196,0.3)",
@@ -1843,8 +2047,13 @@ Nur gültiges JSON, kein Markdown:
         color: P
       }
     }, parts.map((p, i) => {
+      const active = reading && readPartIdx === i;
       if (p.t === "tx") return /*#__PURE__*/React.createElement("span", {
-        key: i
+        key: i,
+        style: active ? {
+          background: "rgba(168,117,224,0.25)",
+          borderRadius: 4
+        } : undefined
       }, p.v);
       const m = SM[p.s];
       return /*#__PURE__*/React.createElement("span", {
@@ -1858,13 +2067,13 @@ Nur gültiges JSON, kein Markdown:
       }, /*#__PURE__*/React.createElement("button", {
         onClick: () => sound(p.s),
         style: {
-          background: "rgba(245,200,66,0.15)",
-          border: "1px solid rgba(245,200,66,0.35)",
+          background: active ? "rgba(168,117,224,0.35)" : "rgba(245,200,66,0.15)",
+          border: `1px solid ${active ? "rgba(168,117,224,0.6)" : "rgba(245,200,66,0.35)"}`,
           borderRadius: 18,
           padding: "3px 10px",
           cursor: "pointer",
           fontSize: 14,
-          color: G,
+          color: active ? "#c9a8f0" : G,
           fontFamily: "sans-serif"
         }
       }, m?.e, " ", /*#__PURE__*/React.createElement("span", {

@@ -14,10 +14,12 @@ oder laut vorgelesen wird.
 
 - **KI-Geschichten erstellen** — Schlagworte + Altersgruppe (2–4, 5–7, 8–10, 11–14 Jahre) eingeben, die App generiert eine passende Geschichte via Claude AI
 - **13 Naturklänge** — Gewitter, Regen, Wind, Vögel, Feuer, Wasser, Meer, Wald, Grillen, Glocke, Pferd, Wolf, Geist
+- **Vorlesefunktion mit Sprachsynthese** — die App liest die Geschichte selbst laut vor (Text-to-Speech) und löst dabei automatisch die Klänge an den passenden Stellen im Text aus; der aktuell vorgelesene Abschnitt wird visuell hervorgehoben
 - **Automatische Klangerkennung beim Vorlesen** — Mikrofon aktivieren, App hört mit und spielt beim genannten Schlagwort automatisch den passenden Klang ab (Web Speech API, Deutsch)
 - **Klang-Marker im Text** — jedes Auftreten eines Schlagworts in der Geschichte ist antippbar und spielt den Klang manuell ab
 - **Bibliothek** — alle erstellten Geschichten werden lokal im Browser gespeichert
 - **Export** — als PDF (Druckfunktion) oder Word-Dokument (.doc)
+- **Automatische Update-Erkennung** — bei jedem Start wird geprüft, ob es eine neuere Version auf GitHub gibt; falls ja, lädt die Seite automatisch mit Cache-Busting neu
 - **Lautstärkeregler** für alle Klänge
 
 ---
