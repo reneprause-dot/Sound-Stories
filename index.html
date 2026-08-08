@@ -174,7 +174,9 @@ function App(){
   const [len,setLen]=useState("medium");
   const [vol,setVol]=useState(0.85);
   const [apiKey,setApiKey]=useState(localStorage.getItem("ks_apikey")||"");
-  const [showKeyInput,setShowKeyInput]=useState(!localStorage.getItem("ks_apikey"));
+  const [keyDraft,setKeyDraft]=useState(localStorage.getItem("ks_apikey")||"");
+  const [savedFlash,setSavedFlash]=useState(false);
+  const [prevView,setPrevView]=useState("library");
 
   const lisRef=useRef(false),recRef=useRef(null),cdRef=useRef({}),ftRef=useRef(null);
 
@@ -186,7 +188,17 @@ function App(){
 
   const save=(list)=>{ setStories(list); try{ localStorage.setItem("ks_stories",JSON.stringify(list)); }catch{} };
 
-  const saveKey=(k)=>{ setApiKey(k); localStorage.setItem("ks_apikey",k); };
+  const saveKey=(k)=>{
+    setApiKey(k);
+    localStorage.setItem("ks_apikey",k);
+    setSavedFlash(true);
+    setTimeout(()=>setSavedFlash(false),2200);
+  };
+  const clearKey=()=>{
+    if(!confirm("API-Key wirklich aus diesem Browser löschen?")) return;
+    setApiKey(""); setKeyDraft(""); localStorage.removeItem("ks_apikey");
+  };
+  const openSettings=()=>{ setPrevView(view); setKeyDraft(apiKey); setView("settings"); };
 
   const sound=useCallback((key)=>{
     const now=Date.now();
@@ -215,7 +227,7 @@ function App(){
 
   const generate=async()=>{
     if(!kw.trim()) return;
-    if(!apiKey){ setShowKeyInput(true); setApiErr("Bitte zuerst deinen Anthropic API-Key eingeben."); return; }
+    if(!apiKey){ openSettings(); setApiErr("Bitte zuerst deinen Anthropic API-Key eingeben."); return; }
     setGenerating(true); setApiErr("");
     const wc={short:"ca. 200",medium:"ca. 400",long:"ca. 750"}[len];
     const prompt=`Du bist ein Kindergeschichten-Autor. Schreibe eine Geschichte auf Deutsch.
@@ -274,15 +286,48 @@ Nur gültiges JSON, kein Markdown:
     pill:a=>({display:"inline-flex",alignItems:"center",gap:4,background:a?"rgba(245,200,66,0.2)":"rgba(255,255,255,0.07)",border:`1px solid ${a?G:bd}`,borderRadius:20,padding:"5px 11px",fontSize:13,margin:"3px 3px 3px 0",cursor:"pointer",fontFamily:"sans-serif"}),
   };
 
-  const KeyBox=()=>(
-    <div style={{background:"rgba(78,205,196,0.08)",border:"1px solid rgba(78,205,196,0.3)",borderRadius:12,padding:"14px",marginBottom:18}}>
-      <p style={{margin:"0 0 8px",fontSize:12,color:T,fontFamily:"sans-serif",lineHeight:1.6}}>
-        🔑 Für die Geschichten-Generierung brauchst du einen Anthropic API-Key (console.anthropic.com). Klänge funktionieren auch ohne.
-      </p>
-      <div style={{display:"flex",gap:8}}>
-        <input type="password" placeholder="sk-ant-..." defaultValue={apiKey}
-          onBlur={e=>saveKey(e.target.value.trim())}
-          style={{...S.inp,fontSize:13}}/>
+  const SettingsGear = ({ onBack }) => (
+    <button style={{...S.gh,padding:"7px 10px",fontSize:15}} onClick={openSettings} title="Einstellungen">⚙️</button>
+  );
+
+  if(view==="settings") return(
+    <div style={S.app}>
+      <div style={S.hdr}>
+        <button style={S.gh} onClick={()=>setView(prevView)}>← Zurück</button>
+        <h1 style={{margin:0,fontSize:16,fontWeight:"bold",color:G,flex:1}}>⚙️ Einstellungen</h1>
+      </div>
+      <div style={S.bod}>
+        <div style={{background:"rgba(255,255,255,0.05)",border:`1px solid ${bd}`,borderRadius:16,padding:"20px 18px",marginBottom:16}}>
+          <h3 style={{margin:"0 0 6px",color:G,fontSize:16}}>🔑 Anthropic API-Key</h3>
+          <p style={{margin:"0 0 14px",fontSize:12.5,color:M,fontFamily:"sans-serif",lineHeight:1.7}}>
+            Wird nur lokal in deinem Browser gespeichert (localStorage), niemals an einen Server außer Anthropic gesendet.
+            Einen Key erhältst du auf <span style={{color:T}}>console.anthropic.com</span>.
+          </p>
+          <label style={S.lbl}>API-Key</label>
+          <input type="password" placeholder="sk-ant-api03-..." value={keyDraft}
+            onChange={e=>setKeyDraft(e.target.value)}
+            style={{...S.inp,fontSize:13,marginBottom:12,fontFamily:"monospace"}}/>
+          <div style={{display:"flex",gap:8}}>
+            <button style={{...S.btn(),flex:1,padding:"12px",fontSize:14}} onClick={()=>saveKey(keyDraft.trim())}>
+              💾 Speichern
+            </button>
+            {apiKey&&<button style={{...S.gh,padding:"12px 16px",color:"#e08080",borderColor:"rgba(220,70,70,0.35)"}} onClick={clearKey}>
+              🗑️ Löschen
+            </button>}
+          </div>
+          {savedFlash&&<p style={{margin:"12px 0 0",color:"#6fcf74",fontSize:13,fontFamily:"sans-serif"}}>✓ Gespeichert!</p>}
+          <p style={{margin:"14px 0 0",fontSize:11,color:M,fontFamily:"sans-serif"}}>
+            Status: {apiKey ? <span style={{color:"#6fcf74"}}>✓ Key hinterlegt ({apiKey.slice(0,10)}…{apiKey.slice(-4)})</span> : <span style={{color:"#f5a623"}}>Kein Key hinterlegt</span>}
+          </p>
+        </div>
+
+        <div style={{background:"rgba(255,255,255,0.05)",border:`1px solid ${bd}`,borderRadius:16,padding:"18px"}}>
+          <h3 style={{margin:"0 0 8px",color:G,fontSize:15}}>ℹ️ Über diese App</h3>
+          <p style={{margin:0,fontSize:12.5,color:M,fontFamily:"sans-serif",lineHeight:1.7}}>
+            Klang-Geschichten erstellt altersgerechte KI-Geschichten mit passenden Naturklängen.
+            Alle Daten (Geschichten, API-Key) bleiben lokal in diesem Browser gespeichert.
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -292,7 +337,8 @@ Nur gültiges JSON, kein Markdown:
       <div style={S.hdr}>
         <span style={{fontSize:24}}>📚</span>
         <h1 style={{margin:0,fontSize:17,fontWeight:"bold",color:G,flex:1}}>Klang-Geschichten</h1>
-        <span style={{fontSize:11,color:M,fontFamily:"sans-serif"}}>{stories.length} {stories.length===1?"Geschichte":"Geschichten"}</span>
+        <span style={{fontSize:11,color:M,fontFamily:"sans-serif",marginRight:4}}>{stories.length} {stories.length===1?"Geschichte":"Geschichten"}</span>
+        <SettingsGear/>
       </div>
       <div style={S.bod}>
         <button style={{...S.btn(),width:"100%",padding:"16px",fontSize:16,borderRadius:14,marginBottom:22}} onClick={()=>setView("create")}>✨ Neue Geschichte erfinden</button>
@@ -322,10 +368,13 @@ Nur gültiges JSON, kein Markdown:
       <div style={S.hdr}>
         <button style={S.gh} onClick={()=>setView("library")}>← Bibliothek</button>
         <h1 style={{margin:0,fontSize:16,fontWeight:"bold",color:G,flex:1}}>Geschichte erfinden</h1>
+        <SettingsGear/>
       </div>
       <div style={S.bod}>
-        {showKeyInput&&<KeyBox/>}
-        {!showKeyInput&&<div style={{marginBottom:16}}><span style={{...S.gh,fontSize:11,padding:"4px 10px"}} onClick={()=>setShowKeyInput(true)}>🔑 API-Key ändern</span></div>}
+        {!apiKey&&<div style={{background:"rgba(245,166,35,0.1)",border:"1px solid rgba(245,166,35,0.35)",borderRadius:10,padding:"11px 14px",marginBottom:18,fontSize:12.5,color:"#f5a623",fontFamily:"sans-serif",display:"flex",alignItems:"center",gap:8}}>
+          🔑 Kein API-Key hinterlegt.
+          <span style={{textDecoration:"underline",cursor:"pointer",fontWeight:"bold"}} onClick={openSettings}>Jetzt einrichten →</span>
+        </div>}
 
         <div style={{marginBottom:20}}>
           <label style={S.lbl}>Altersgruppe</label>
