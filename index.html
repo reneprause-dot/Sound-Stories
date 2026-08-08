@@ -1259,10 +1259,16 @@ Länge: ${wc} Wörter
 Klang-Marker [SOUND:xxx] direkt vor dem auslösenden Wort (3–5 Stück).
 Erlaubt: thunder rain wind birds fire water ocean forest crickets bell horse wolf ghost laughing screaming crying playing cheering clapping crowd carhorn truckhorn car truck train siren
 
-Beispiel: "Als das [SOUND:thunder]Gewitter losbrach, rannte Lena ins Haus."
+Beispiel für einen Klang-Marker: "Als das [SOUND:thunder]Gewitter losbrach, rannte Lena ins Haus."
 
-Nur gültiges JSON, kein Markdown:
-{"title":"...","content":"...","soundCues":["thunder","rain"],"summary":"1 Satz"}`;
+WICHTIG: Antworte GENAU in diesem Format, ohne Markdown, ohne JSON, ohne Code-Blöcke.
+Die Zeile "GESCHICHTE:" markiert den Beginn des Fließtexts, danach folgt NUR noch die Geschichte selbst (kann Anführungszeichen, Apostrophe und wörtliche Rede frei enthalten):
+
+TITEL: <Titel der Geschichte>
+ZUSAMMENFASSUNG: <ein Satz, der die Geschichte zusammenfasst>
+KLAENGE: <kommagetrennte Liste der verwendeten Klang-Marker, z.B. thunder, rain>
+GESCHICHTE:
+<vollständiger Geschichtentext mit [SOUND:xxx]-Markierungen>`;
     try {
       const res = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
@@ -1284,10 +1290,42 @@ Nur gültiges JSON, kein Markdown:
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
       let raw = data.content.map(b => b.text || "").join("").trim();
-      raw = raw.replace(/^```(json)?\n?/, "").replace(/\n?```$/, "").trim();
-      const p = JSON.parse(raw);
+      raw = raw.replace(/^```[a-z]*\n?/, "").replace(/\n?```$/, "").trim();
+
+      // Robustes Parsing ohne JSON — unempfindlich gegen Anführungszeichen,
+      // Apostrophe oder Sonderzeichen in der Geschichte selbst
+      const titleMatch = raw.match(/^TITEL:\s*(.+)$/mi);
+      const summaryMatch = raw.match(/^ZUSAMMENFASSUNG:\s*(.+)$/mi);
+      const cuesMatch = raw.match(/^KLAENGE:\s*(.+)$/mi);
+      const contentIdx = raw.search(/^GESCHICHTE:\s*$/mi);
+      let title, summary, soundCues, content;
+      if (contentIdx >= 0) {
+        title = titleMatch ? titleMatch[1].trim() : "Geschichte";
+        summary = summaryMatch ? summaryMatch[1].trim() : "";
+        soundCues = cuesMatch ? cuesMatch[1].split(",").map(s => s.trim().toLowerCase()).filter(Boolean) : [];
+        content = raw.slice(raw.indexOf("\n", contentIdx) + 1).trim();
+      } else {
+        // Fallback: falls das Format nicht erkannt wurde, versuche altes JSON-Format
+        try {
+          const p = JSON.parse(raw);
+          title = p.title;
+          summary = p.summary;
+          soundCues = p.soundCues || [];
+          content = p.content;
+        } catch {
+          // Letzter Fallback: gesamten Text als Geschichte verwenden
+          title = "Geschichte";
+          summary = "";
+          soundCues = [];
+          content = raw;
+        }
+      }
+      if (!content || !content.trim()) throw new Error("Die Antwort enthielt keinen Geschichtentext. Bitte erneut versuchen.");
       const story = {
-        ...p,
+        title,
+        summary,
+        soundCues,
+        content,
         id: Date.now().toString(),
         age,
         kw: kw.split(",").map(s => s.trim()).filter(Boolean),
