@@ -930,10 +930,12 @@ function App() {
   const [keyDraft, setKeyDraft] = useState(localStorage.getItem("ks_apikey") || "");
   const [savedFlash, setSavedFlash] = useState(false);
   const [prevView, setPrevView] = useState("library");
+  const [kwListening, setKwListening] = useState(false);
   const lisRef = useRef(false),
     recRef = useRef(null),
     cdRef = useRef({}),
     ftRef = useRef(null);
+  const kwRecRef = useRef(null);
   useEffect(() => {
     currentVol = vol;
   }, [vol]);
@@ -966,6 +968,36 @@ function App() {
     setKeyDraft(apiKey);
     setView("settings");
   };
+
+  // Diktierfunktion für Schlagworte-Feld (Web Speech API)
+  const startKwDictation = useCallback(() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert("Spracherkennung: Chrome/Edge oder Safari iOS 14.5+ erforderlich");
+      return;
+    }
+    if (kwListening) {
+      try {
+        kwRecRef.current?.stop();
+      } catch {}
+      ;
+      setKwListening(false);
+      return;
+    }
+    setKwListening(true);
+    const r = new SR();
+    r.lang = "de-DE";
+    r.continuous = false;
+    r.interimResults = false;
+    r.onresult = e => {
+      const text = e.results[0][0].transcript.trim();
+      setKw(prev => prev.trim() ? prev.trim().replace(/,?\s*$/, "") + ", " + text : text);
+    };
+    r.onend = () => setKwListening(false);
+    r.onerror = () => setKwListening(false);
+    kwRecRef.current = r;
+    r.start();
+  }, [kwListening]);
   const sound = useCallback(key => {
     const now = Date.now();
     if (cdRef.current[key] && now - cdRef.current[key] < 3500) return;
@@ -1532,17 +1564,49 @@ Nur gültiges JSON, kein Markdown:
     }
   }, /*#__PURE__*/React.createElement("label", {
     style: S.lbl
-  }, "Schlagworte / Themen"), /*#__PURE__*/React.createElement("textarea", {
+  }, "Schlagworte / Themen"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement("textarea", {
     style: {
       ...S.inp,
       height: 82,
       resize: "none",
-      lineHeight: 1.6
+      lineHeight: 1.6,
+      paddingRight: 48
     },
     placeholder: "z.B. Bobo Siebenschläfer, Leo, Garten, Unwetter…",
     value: kw,
     onChange: e => setKw(e.target.value)
-  })), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: startKwDictation,
+    title: "Schlagworte diktieren",
+    style: {
+      position: "absolute",
+      right: 8,
+      bottom: 8,
+      width: 34,
+      height: 34,
+      borderRadius: "50%",
+      border: "none",
+      cursor: "pointer",
+      fontSize: 16,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      background: kwListening ? "#e05555" : "rgba(245,200,66,0.18)",
+      color: kwListening ? "#fff" : G,
+      transition: "all .2s"
+    }
+  }, kwListening ? "⏹️" : "🎙️")), kwListening && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "6px 0 0",
+      fontSize: 12,
+      color: "#e08080",
+      fontFamily: "sans-serif"
+    }
+  }, "🔴 Höre zu… sprich deine Schlagworte")), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 20
     }
