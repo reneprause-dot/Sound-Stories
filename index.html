@@ -61,9 +61,65 @@ const SOUND_URLS = {
 };
 let currentVol = 0.85;
 const audioCache = {};
+const preloadedAudio = {}; // key -> fertig geladenes <audio>-Element
+const preloadStatus = {}; // key -> "loading" | "ready" | "failed"
 
-// Echte Aufnahme abspielen, mit automatischem Fallback auf zweite URL
+// ── Preloading: lädt alle Sounds im Hintergrund vor, damit beim
+//    ersten Antippen sofort die ECHTE Aufnahme spielt statt der
+//    synthetischen Ersatzvariante ──
+const preloadOne = key => new Promise(resolve => {
+  const urls = SOUND_URLS[key] || [];
+  preloadStatus[key] = "loading";
+  let i = 0;
+  const tryNext = () => {
+    if (i >= urls.length) {
+      preloadStatus[key] = "failed";
+      resolve(false);
+      return;
+    }
+    const url = urls[i++];
+    const audio = new Audio();
+    audio.preload = "auto";
+    const onReady = () => {
+      audio.removeEventListener("canplaythrough", onReady);
+      preloadedAudio[key] = audio;
+      preloadStatus[key] = "ready";
+      resolve(true);
+    };
+    audio.addEventListener("canplaythrough", onReady, {
+      once: true
+    });
+    audio.addEventListener("error", tryNext, {
+      once: true
+    });
+    audio.src = url;
+    audio.load();
+  };
+  tryNext();
+});
+const preloadAllSounds = onProgress => {
+  const keys = Object.keys(SOUND_URLS);
+  let done = 0;
+  return Promise.all(keys.map(k => preloadOne(k).then(ok => {
+    done++;
+    onProgress && onProgress(done, keys.length, k, ok);
+    return ok;
+  })));
+};
+
+// Echte Aufnahme abspielen: bevorzugt vorgeladenes Audio-Element
+// (sofortige Wiedergabe), sonst dynamisches Nachladen als Fallback
 const playReal = key => new Promise((resolve, reject) => {
+  const pre = preloadedAudio[key];
+  if (pre && pre.readyState >= 2) {
+    try {
+      pre.pause();
+      pre.currentTime = 0;
+      pre.volume = currentVol;
+      pre.play().then(resolve).catch(reject);
+      return;
+    } catch (e) {/* fällt durch zum dynamischen Laden */}
+  }
   const urls = SOUND_URLS[key] || [];
   let i = 0;
   const tryNext = () => {
@@ -934,6 +990,9 @@ function App() {
   const [updateBanner, setUpdateBanner] = useState(false);
   const [reading, setReading] = useState(false);
   const [readPartIdx, setReadPartIdx] = useState(-1);
+  const [preloadDone, setPreloadDone] = useState(0);
+  const [preloadTotal, setPreloadTotal] = useState(0);
+  const [preloadReadyMap, setPreloadReadyMap] = useState({});
   const lisRef = useRef(false),
     recRef = useRef(null),
     cdRef = useRef({}),
@@ -944,6 +1003,11 @@ function App() {
     readIdxRef = useRef(0);
   useEffect(() => {
     currentVol = vol;
+    Object.values(preloadedAudio).forEach(a => {
+      try {
+        a.volume = vol;
+      } catch {}
+    });
   }, [vol]);
 
   // ── Versionsprüfung: Vergleicht neuesten GitHub-Commit mit
@@ -985,6 +1049,20 @@ function App() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // ── Sound-Preloading beim App-Start: lädt alle 26 Klänge im
+  //    Hintergrund vor, damit von Anfang an echte Aufnahmen statt
+  //    synthetischer Ersatzklänge abgespielt werden ──
+  useEffect(() => {
+    setPreloadTotal(Object.keys(SOUND_URLS).length);
+    preloadAllSounds((done, total, key, ok) => {
+      setPreloadDone(done);
+      setPreloadReadyMap(prev => ({
+        ...prev,
+        [key]: ok
+      }));
+    });
   }, []);
   useEffect(() => {
     try {
@@ -1804,11 +1882,65 @@ Nur gültiges JSON, kein Markdown:
     }
   }, /*#__PURE__*/React.createElement("label", {
     style: S.lbl
-  }, "Echte Naturaufnahmen – antippen zum Testen"), /*#__PURE__*/React.createElement("div", null, Object.entries(SM).map(([k, v]) => /*#__PURE__*/React.createElement("span", {
-    key: k,
-    style: S.pill(false),
-    onClick: () => sound(k)
-  }, v.e, " ", v.n)))), /*#__PURE__*/React.createElement("div", {
+  }, "Echte Naturaufnahmen – antippen zum Testen"), preloadTotal > 0 && preloadDone < preloadTotal && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 8,
+      fontSize: 11,
+      color: M,
+      fontFamily: "sans-serif"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      height: 4,
+      background: "rgba(255,255,255,0.1)",
+      borderRadius: 2,
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${preloadDone / preloadTotal * 100}%`,
+      height: "100%",
+      background: G,
+      transition: "width .3s"
+    }
+  })), /*#__PURE__*/React.createElement("span", null, "Lade Klänge… ", preloadDone, "/", preloadTotal)), preloadTotal > 0 && preloadDone === preloadTotal && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 8px",
+      fontSize: 11,
+      color: "#6fcf74",
+      fontFamily: "sans-serif"
+    }
+  }, "✓ ", Object.values(preloadReadyMap).filter(Boolean).length, "/", preloadTotal, " echte Aufnahmen bereit"), /*#__PURE__*/React.createElement("div", null, Object.entries(SM).map(([k, v]) => {
+    const ready = preloadReadyMap[k];
+    return /*#__PURE__*/React.createElement("span", {
+      key: k,
+      style: S.pill(false),
+      onClick: () => sound(k)
+    }, v.e, " ", v.n, ready === true && /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 8,
+        color: "#6fcf74",
+        marginLeft: 3
+      }
+    }, "●"), ready === false && /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 8,
+        color: "#f5a623",
+        marginLeft: 3
+      }
+    }, "~"));
+  })), preloadTotal > 0 && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "6px 0 0",
+      fontSize: 10,
+      color: M,
+      fontFamily: "sans-serif"
+    }
+  }, "● echte Aufnahme geladen \xA0 ~ Synthese-Fallback")), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 20
     }

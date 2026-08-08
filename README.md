@@ -55,9 +55,17 @@ nur direkt an die Anthropic API gesendet — nie an einen anderen Server.
 
 ## 🔊 Klänge — Technische Umsetzung
 
-Die App lädt echte Naturaufnahmen (CC0, USC Cinema Sound Archive) direkt von
-[archive.org](https://archive.org). Sollte eine Aufnahme aus Netzwerkgründen
-nicht laden, springt automatisch eine mehrschichtige Klangsynthese
+Die App lädt alle 26 echten Naturaufnahmen (CC0, USC Cinema Sound Archive)
+direkt beim Start **im Hintergrund vor** — so spielt beim ersten Antippen
+garantiert die echte Aufnahme statt einer synthetischen Ersatzvariante.
+Ein Fortschrittsbalken in der "Geschichte erfinden"-Ansicht zeigt den
+Ladestatus (z.B. "18/26"). Jeder Klang-Button zeigt danach einen Status:
+
+- **●** grün = echte Aufnahme erfolgreich vorgeladen
+- **~** orange = Vorladen fehlgeschlagen, Synthese-Fallback wird verwendet
+
+Sollte eine Aufnahme trotz Vorladen aus Netzwerkgründen nicht laden,
+springt automatisch eine mehrschichtige Klangsynthese
 ([Tone.js](https://tonejs.github.io/)) als Ersatz ein — die App funktioniert
 also auch offline oder bei eingeschränkter Konnektivität.
 
